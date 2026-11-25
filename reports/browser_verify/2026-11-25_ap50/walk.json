@@ -6,6 +6,11 @@
       "detail": ""
     },
     {
+      "step": "labels appear on the fresh path without a reload",
+      "pass": true,
+      "detail": "2.8s after the path rendered"
+    },
+    {
       "step": "verified chip shows text 'Link checked'",
       "pass": true,
       "detail": "\ud83d\udcd6 Python.org tutorial \u2713 Link checked | \ud83c\udfac Retired course page \u2715 Broken link | \ud83d\udcf0 Members-only article ? Unconfirmed"

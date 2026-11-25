@@ -107,7 +107,8 @@ function App() {
     }, [user]);
 
     const handlePathGenerated = (pathData) => {
-        setCurrentPath(pathData);
+        // AP50 — tells LearningPath to pick up the background link checks.
+        setCurrentPath({ ...pathData, just_generated: true });
         setResumePrompt(null);
         setView('path');
     };

@@ -52,6 +52,19 @@ with sync_playwright() as p:
     page.wait_for_selector(".milestone-toggle", timeout=30000)
     ok("generation renders milestones", page.locator(".milestone-toggle").count() >= 4)
 
+    # The labels must arrive on the freshly generated path without a reload.
+    started = time.monotonic()
+    first = page.locator(".milestone-toggle").first
+    first.click()
+    try:
+        page.wait_for_selector(f"#{first.get_attribute('aria-controls')} .link-status", timeout=20000)
+        arrived = True
+    except Exception:
+        arrived = False
+    ok("labels appear on the fresh path without a reload", arrived,
+       f"{time.monotonic() - started:.1f}s after the path rendered")
+    first.click()  # collapse again
+
     # Enrichment runs as BackgroundTasks after the response; wait until it lands.
     for _ in range(40):
         rows = sqlite3.connect(DB).execute("SELECT title, resources FROM milestones ORDER BY id").fetchall()

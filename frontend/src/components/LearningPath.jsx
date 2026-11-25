@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { downloadMarkdown, downloadIcs } from '../utils/exportMarkdown';
 import MilestoneNotes from './MilestoneNotes';
@@ -37,6 +37,18 @@ function linkStatusOf(obj) {
     return LINK_STATUS[obj.link_status] ? obj.link_status : 'unchecked';
 }
 
+// True while some milestone still shows the generator's plain-string resources,
+// i.e. its background enrichment + link check has not landed yet.
+function awaitingLinkChecks(milestones) {
+    return milestones.some((m) => !(m.resources || []).some((r) => {
+        const obj = parseResource(r);
+        return obj && obj.link_status;
+    }));
+}
+
+const LINK_POLL_MS = 3000;
+const LINK_POLL_MAX = 20; // one minute, then stop: a failed enrichment never lands
+
 function checkedOn(obj) {
     if (!obj.checked_at) return '';
     const d = new Date(obj.checked_at);
@@ -65,6 +77,33 @@ const LearningPath = ({ pathData, onBack, onRefresh, user, onSignIn }) => {
     // AP40 — these actions used to fail into console.warn only: invisible to every
     // user, sighted or not. One announced message for whichever failed last.
     const [actionError, setActionError] = useState('');
+    // AP50 — resources are enriched and link-checked in the background after a
+    // path is generated, so a fresh path first shows the generator's plain titles.
+    // Re-read it every few seconds until every milestone carries checked links
+    // (or a minute passes), so the labels appear without a reload.
+    useEffect(() => {
+        if (!pathData.just_generated || !awaitingLinkChecks(pathData.milestones || [])) return undefined;
+        let cancelled = false;
+        let tries = 0;
+        let timer;
+        const tick = async () => {
+            tries += 1;
+            try {
+                const res = await axios.get(`${API_BASE}/paths/${pathData.id}`, { withCredentials: true });
+                if (cancelled) return;
+                const fresh = res.data.milestones || [];
+                setMilestones((prev) => prev.map((m) => {
+                    const f = fresh.find((x) => x.id === m.id);
+                    return f ? { ...m, resources: f.resources } : m;
+                }));
+                if (!awaitingLinkChecks(fresh)) return;
+            } catch { /* keep what is on screen; try again */ }
+            if (!cancelled && tries < LINK_POLL_MAX) timer = setTimeout(tick, LINK_POLL_MS);
+        };
+        timer = setTimeout(tick, LINK_POLL_MS);
+        return () => { cancelled = true; clearTimeout(timer); };
+    }, [pathData.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
     const failed = (what, err) => {
         console.warn(what, err);
         setActionError(`${what}. Please try again.`);
