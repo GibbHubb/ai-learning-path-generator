@@ -130,6 +130,21 @@ def _reset_process_state():
     yield
 
 
+@pytest.fixture(autouse=True)
+def _no_real_link_checks(monkeypatch):
+    """AP50 — enrichment now asks each suggested URL's server whether it exists.
+    No test may reach the internet for that: DNS answers with one public address
+    and every request gets a 200 from an in-process transport. Tests about the
+    checker itself (test_link_check_ap50.py) replace both again."""
+    import httpx
+    import link_check
+
+    monkeypatch.setattr(link_check, "_resolve", lambda host: ["93.184.215.14"])
+    monkeypatch.setattr(link_check, "_make_client", lambda: httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda request: httpx.Response(200))))
+    yield
+
+
 def pytest_sessionfinish(session, exitstatus):
     """Remove the shared SQLite file so a run never leaves state behind."""
     engine.dispose()
