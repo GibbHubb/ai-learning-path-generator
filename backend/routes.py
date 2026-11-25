@@ -652,11 +652,19 @@ async def generate_stream(
             # Found by the first run of the suite on Postgres; SQLite has no cap.
             db.close()
 
-    return StreamingResponse(
+    stream = StreamingResponse(
         event_generator(),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+    # AP50 — FastAPI does not copy cookies set on the injected `response` onto a
+    # Response the handler returns itself, so ensure_anon_id's cookie was dropped
+    # here: an anonymous visitor (this is the endpoint the UI uses) never got
+    # ap_anon_id, and after a reload their new path was no longer theirs.
+    for name, value in response.raw_headers:
+        if name.lower() == b"set-cookie":
+            stream.raw_headers.append((name, value))
+    return stream
 
 
 @router.get("/paths", response_model=List[LearningPathResponse])
