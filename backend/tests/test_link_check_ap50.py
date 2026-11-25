@@ -529,3 +529,74 @@ def test_admin_usage_links_block_counts_the_stored_rows(monkeypatch):
 def test_admin_usage_is_still_inside_the_route_guard():
     import routes
     assert ("GET", "/admin/usage") in routes._IDLESS_READS
+
+
+# ── backend/verify_links.py --report ────────────────────────────────────────
+
+def _report_db(tmp_path):
+    import sqlite3
+    db = tmp_path / "report.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE milestones (id INTEGER PRIMARY KEY, resources TEXT)")
+    rows = [
+        [{"url": "https://docs.example.org/ok", "link_status": "verified"},
+         {"url": "https://example.org/gone", "link_status": "verified"}],  # rotted since
+        [{"url": "https://news.example.org/blocked"},                      # pre-AP50
+         {"url": "https://docs.example.org/ok", "link_status": "verified"}],
+        ["a plain string"],
+    ]
+    con.executemany("INSERT INTO milestones (resources) VALUES (?)",
+                    [(json.dumps(r),) for r in rows])
+    con.commit()
+    con.close()
+    return db
+
+
+def test_verify_links_report_counts_and_never_writes(monkeypatch, tmp_path, capsys):
+    import verify_links
+
+    db = _report_db(tmp_path)
+    before = db.read_bytes()
+    Server({"https://docs.example.org/ok": 200, "https://example.org/gone": 404,
+            "https://news.example.org/blocked": 403}).install(monkeypatch)
+    out_json = tmp_path / "r.json"
+    rc = verify_links.main(["--report", "--database-url", f"sqlite:///{db.as_posix()}",
+                            "--json", str(out_json)])
+    assert rc == 0
+    r = json.loads(out_json.read_text())
+    assert r["milestones"] == 3 and r["links"] == 4 and r["distinct_urls"] == 3
+    assert r["stored"] == {"verified": 3, "unverified": 0, "dead": 0, "unchecked": 1, "total": 4}
+    assert r["live"] == {"verified": 1, "unverified": 1, "dead": 1, "total": 3}
+    printed = capsys.readouterr().out
+    assert "33.3%" in printed and "read-only" in printed
+    assert db.read_bytes() == before
+
+
+def test_verify_links_opens_sqlite_read_only(tmp_path):
+    import sqlalchemy
+    import verify_links
+
+    db = _report_db(tmp_path)
+    engine = verify_links._engine(f"sqlite:///{db.as_posix()}")
+    try:
+        with engine.connect() as conn, pytest.raises(sqlalchemy.exc.OperationalError):
+            conn.execute(sqlalchemy.text("DELETE FROM milestones"))
+    finally:
+        engine.dispose()
+
+
+def test_verify_links_stored_only_makes_no_requests(monkeypatch, tmp_path):
+    import verify_links
+
+    db = _report_db(tmp_path)
+    s = Server().install(monkeypatch)
+    assert verify_links.main(["--report", "--stored-only",
+                              "--database-url", f"sqlite:///{db.as_posix()}"]) == 0
+    assert s.requests == []
+
+
+def test_verify_links_refuses_without_a_database(monkeypatch):
+    import verify_links
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert verify_links.main(["--report"]) == 2
