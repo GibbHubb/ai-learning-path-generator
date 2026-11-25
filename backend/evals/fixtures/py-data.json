@@ -1,75 +1,71 @@
 {
   "case_id": "py-data",
-  "source": "hand-authored",
-  "model": null,
-  "recorded_at": "2026-10-01",
-  "_note": "SYNTHETIC: written by hand as a plausible model reply, not recorded from a model (no API key was available). Re-record with `run.py --record`.",
+  "source": "recorded",
+  "model": "gemini-3.6-flash",
+  "recorded_at": "2026-11-25",
   "response": {
-    "path_title": "Python for Data Analysis: From Zero to Insight",
-    "path_description": "A beginner path that takes you from Python basics to cleaning, analysing and visualising real datasets with pandas and NumPy.",
+    "path_title": "Python for Data Analysis: Zero to Analyst",
+    "path_description": "A comprehensive, step-by-step roadmap tailored for beginners. This path covers core Python syntax, numerical computation, data manipulation with Pandas, data visualization, and a real-world capstone project.",
     "category": "Programming",
     "milestones": [
       {
-        "title": "Python Fundamentals",
-        "description": "Variables, data types, loops, functions and lists — the Python you need before touching data.",
-        "estimated_hours": 10,
-        "resources": [
-          "Automate the Boring Stuff with Python",
-          "Python.org official tutorial"
-        ]
-      },
-      {
-        "title": "Working in Jupyter Notebooks",
-        "description": "Set up Anaconda, run code cells, mix markdown and code, and keep an analysis reproducible in Jupyter.",
-        "estimated_hours": 4,
-        "resources": [
-          "Jupyter documentation",
-          "Kaggle Learn: Intro to Programming"
-        ]
-      },
-      {
-        "title": "NumPy Arrays",
-        "description": "Vectorised operations, indexing, broadcasting and why arrays are faster than lists for numeric work.",
-        "estimated_hours": 8,
-        "resources": [
-          "NumPy user guide",
-          "Python Data Science Handbook, ch. 2"
-        ]
-      },
-      {
-        "title": "pandas DataFrames",
-        "description": "Load CSV and Excel files, select, filter, group and merge DataFrames.",
-        "estimated_hours": 14,
-        "resources": [
-          "pandas '10 minutes to pandas'",
-          "Python for Data Analysis by Wes McKinney"
-        ]
-      },
-      {
-        "title": "Data Cleaning",
-        "description": "Missing values, duplicates, type conversion and tidy-data principles on a messy real dataset.",
+        "title": "Python Basics & Environment Setup",
+        "description": "Learn basic Python syntax, data types (numbers, strings, booleans), variables, and set up your local development environment using Anaconda and Jupyter Notebooks.",
         "estimated_hours": 12,
         "resources": [
-          "Kaggle Learn: Data Cleaning",
-          "Tidy Data paper by Hadley Wickham"
+          "Automate the Boring Stuff with Python (Chapters 0-2) by Al Sweigart",
+          "Codecademy - Learn Python 3 Course",
+          "Jupyter Notebook Official Beginners Guide"
         ]
       },
       {
-        "title": "Visualization with Matplotlib and Seaborn",
-        "description": "Line, bar and scatter plots, distributions, and choosing the right chart for the question.",
+        "title": "Control Flow & Complex Data Structures",
+        "description": "Master essential programming concepts like conditional logic, loops, functions, list comprehensions, and data structures (lists, tuples, sets, dictionaries).",
+        "estimated_hours": 15,
+        "resources": [
+          "Corey Schafer's Python Beginner Series (YouTube)",
+          "Real Python: Python Data Structures Tutorial",
+          "Exercism.org - Python Practice Track"
+        ]
+      },
+      {
+        "title": "Numerical Computing with NumPy",
+        "description": "Understand arrays, vectorization, mathematical operations, and multidimensional indexing using NumPy, the core library for scientific computing in Python.",
         "estimated_hours": 10,
         "resources": [
-          "Matplotlib gallery",
-          "Seaborn tutorial"
+          "NumPy Official Quickstart Tutorial",
+          "FreeCodeCamp - NumPy Full Course for Beginners",
+          "DataCamp - Intro to Python for Data Science"
         ]
       },
       {
-        "title": "Capstone: Exploratory Analysis Project",
-        "description": "Pick a public dataset, ask three questions, answer them in a notebook with charts and a short written summary.",
-        "estimated_hours": 16,
+        "title": "Data Manipulation & Analysis with Pandas",
+        "description": "Dive deep into Pandas DataFrames and Series. Learn how to import data (CSV, Excel), handle missing values, filter, group, aggregate, and merge datasets effectively.",
+        "estimated_hours": 25,
         "resources": [
-          "Kaggle Datasets",
-          "Our World in Data"
+          "Python for Data Analysis by Wes McKinney",
+          "Kaggle Learn - Pandas Micro-Course",
+          "Pandas User Guide & Tutorials"
+        ]
+      },
+      {
+        "title": "Data Visualization with Matplotlib & Seaborn",
+        "description": "Transform raw numbers into meaningful visual insights. Learn to create line plots, bar charts, histograms, scatter plots, and statistical heatmaps.",
+        "estimated_hours": 15,
+        "resources": [
+          "Kaggle Learn - Data Visualization Course",
+          "Storytelling with Data by Cole Nussbaumer Knaflic",
+          "Seaborn Official Tutorial & Example Gallery"
+        ]
+      },
+      {
+        "title": "Exploratory Data Analysis (EDA) Capstone Project",
+        "description": "Apply your full toolkit to a real-world dataset. Perform end-to-end data cleaning, analysis, and visualization, culminating in a final report or presentation.",
+        "estimated_hours": 20,
+        "resources": [
+          "Kaggle Datasets (e.g., Titanic, World Happiness Report)",
+          "GitHub - Sample Data Analysis Portfolio Projects",
+          "Towards Data Science - Guide to Structuring an EDA Project"
         ]
       }
     ]

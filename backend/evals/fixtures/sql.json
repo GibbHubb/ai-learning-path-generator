@@ -1,66 +1,81 @@
 {
   "case_id": "sql",
-  "source": "hand-authored",
-  "model": null,
-  "recorded_at": "2026-10-01",
-  "_note": "SYNTHETIC: written by hand as a plausible model reply, not recorded from a model (no API key was available). Re-record with `run.py --record`.",
+  "source": "recorded",
+  "model": "gemini-3.6-flash",
+  "recorded_at": "2026-11-25",
   "response": {
-    "path_title": "SQL for Analytics",
-    "path_description": "Learn to query, join and aggregate data so you can answer business questions straight from a database.",
+    "path_title": "SQL for Data Analytics: From Beginner to Insights",
+    "path_description": "A comprehensive, step-by-step learning path tailored for beginners looking to master SQL for data analysis. Designed for a steady pace of 1-5 hours per week, this path progresses from fundamental database querying to advanced analytical functions and real-world data projects.",
     "category": "Programming",
     "milestones": [
       {
-        "title": "Relational Databases and SELECT",
-        "description": "Tables, rows, columns, and writing your first SELECT queries with WHERE and ORDER BY.",
-        "estimated_hours": 4,
-        "resources": [
-          "SQLBolt interactive lessons",
-          "Mode SQL Tutorial"
-        ]
-      },
-      {
-        "title": "Filtering and Functions",
-        "description": "LIKE, IN, BETWEEN, NULL handling, CASE expressions, and date functions.",
-        "estimated_hours": 5,
-        "resources": [
-          "PostgreSQL documentation: functions",
-          "W3Schools SQL"
-        ]
-      },
-      {
-        "title": "Aggregations with GROUP BY",
-        "description": "COUNT, SUM, AVG, GROUP BY and HAVING to summarise data.",
+        "title": "SQL Fundamentals & Data Retrieval",
+        "description": "Understand relational database basics and learn to extract specific data from tables using core clauses like SELECT, FROM, WHERE, ORDER BY, and LIMIT.",
         "estimated_hours": 6,
         "resources": [
-          "Mode SQL: Aggregate functions",
-          "SQLZoo"
+          "Khan Academy: Intro to SQL",
+          "Mode Analytics SQL Tutorial: Basic SQL",
+          "SQLBolt: Interactive SQL Lessons"
         ]
       },
       {
-        "title": "JOINs",
-        "description": "Inner, left and full joins; joining three tables; spotting duplicated rows from a bad join.",
+        "title": "Data Aggregation & Summarization",
+        "description": "Learn to summarize raw data into business metrics using aggregate functions like COUNT, SUM, AVG, MIN, and MAX combined with GROUP BY and HAVING clauses.",
         "estimated_hours": 8,
         "resources": [
-          "Visual JOIN explainer (joins.spathon.com)",
-          "LeetCode database problems"
+          "DataCamp: Intermediate SQL Course",
+          "Mode Analytics SQL Tutorial: Intermediate SQL",
+          "LeetCode: Database Problem Set (Easy Level)"
         ]
       },
       {
-        "title": "Subqueries and Window Functions",
-        "description": "CTEs, subqueries, ROW_NUMBER, running totals and period-over-period comparisons.",
+        "title": "Joining Relational Tables",
+        "description": "Master techniques for combining data across multiple tables using INNER JOIN, LEFT JOIN, RIGHT JOIN, and FULL OUTER JOIN to answer cross-functional business questions.",
         "estimated_hours": 10,
         "resources": [
-          "Window Functions guide (mode.com)",
-          "Use The Index, Luke"
+          "SQLZoo: Interactive JOIN Exercises",
+          "DataLemur: Free SQL Join Practice Questions",
+          "W3Schools: SQL Joins Guide"
         ]
       },
       {
-        "title": "Query Performance",
-        "description": "How an index works, reading EXPLAIN output, and writing queries that scale.",
-        "estimated_hours": 6,
+        "title": "Conditional Logic & Data Transformation",
+        "description": "Manipulate data types, handle missing values (NULLs), and create conditional logic using CASE WHEN statements alongside string and date functions.",
+        "estimated_hours": 8,
         "resources": [
-          "Use The Index, Luke",
-          "PostgreSQL EXPLAIN docs"
+          "Coursera: SQL for Data Science (UC Davis)",
+          "PostgreSQL Documentation: String & Date Functions",
+          "StrataScratch: Beginner Data Analytics Practice Problems"
+        ]
+      },
+      {
+        "title": "Subqueries & Common Table Expressions (CTEs)",
+        "description": "Break complex analytical problems into manageable steps using nested subqueries and readable Common Table Expressions (WITH clauses).",
+        "estimated_hours": 10,
+        "resources": [
+          "Mode Analytics SQL Tutorial: Advanced SQL",
+          "Book: 'SQL for Data Analysis' by Cathy Tanimura",
+          "DataLemur: Intermediate SQL Practice Problems"
+        ]
+      },
+      {
+        "title": "Analytical Window Functions",
+        "description": "Unlock powerful analytical capabilities using window functions like ROW_NUMBER(), RANK(), LAG(), LEAD(), and running totals over partitioned datasets.",
+        "estimated_hours": 12,
+        "resources": [
+          "PostgreSQL Tutorial: Window Functions Deep Dive",
+          "DataLemur: Advanced SQL Window Function Challenges",
+          "Udemy: Advanced SQL for Data Analysis"
+        ]
+      },
+      {
+        "title": "Analytics Capstone Project",
+        "description": "Apply your SQL skills to analyze a real-world dataset (such as e-commerce transactions or user churn), answer business questions, and build an analytics portfolio project.",
+        "estimated_hours": 15,
+        "resources": [
+          "Google BigQuery Sandbox with Free Public Datasets",
+          "Kaggle: E-Commerce / SaaS Public Datasets",
+          "GitHub: SQL Portfolio Project Templates"
         ]
       }
     ]

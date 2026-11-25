@@ -1,66 +1,71 @@
 {
   "case_id": "ml-fr",
-  "source": "hand-authored",
-  "model": null,
-  "recorded_at": "2026-10-01",
-  "_note": "SYNTHETIC: written by hand as a plausible model reply, not recorded from a model (no API key was available). Re-record with `run.py --record`.",
+  "source": "recorded",
+  "model": "gemini-3.6-flash",
+  "recorded_at": "2026-11-25",
   "response": {
-    "path_title": "Les bases du machine learning",
-    "path_description": "Un parcours pour comprendre et appliquer les algorithmes fondamentaux de l'apprentissage automatique avec Python.",
+    "path_title": "Maîtriser les Fondamentaux du Machine Learning en Python",
+    "path_description": "Un parcours structuré étape par étape pour maîtriser les concepts clés du machine learning. Vous passerez de la préparation des données et des fondations mathématiques aux algorithmes supervisés, non supervisés, ainsi qu'à la mise en pratique sur des projets réels.",
     "category": "Programming",
     "milestones": [
       {
-        "title": "Python et manipulation de données",
-        "description": "Révision de Python, NumPy et pandas pour préparer des jeux de données.",
-        "estimated_hours": 10,
+        "title": "Fondations Mathématiques et Manipulation de Données",
+        "description": "Révisez les bases de l'algèbre linéaire, des probabilités et des statistiques nécessaires au machine learning, puis apprenez à explorer et manipuler des jeux de données avec NumPy et Pandas.",
+        "estimated_hours": 15,
         "resources": [
-          "Documentation pandas",
-          "Python Data Science Handbook"
+          "Cours Coursera : Mathematics for Machine Learning par Imperial College London",
+          "Documentation officielle NumPy et Pandas (Tutoriels de démarrage)",
+          "Exercices pratiques sur LeetCode ou HackerRank (Section Data Science)"
         ]
       },
       {
-        "title": "Statistiques et probabilités essentielles",
-        "description": "Moyenne, variance, distributions, corrélation : le vocabulaire statistique du machine learning.",
-        "estimated_hours": 10,
+        "title": "Analyse Exploratoire des Données (EDA) et Prétraitement",
+        "description": "Apprenez à nettoyer les données (gestion des valeurs manquantes et aberrantes), à encoder les variables catégorielles et à visualiser les tendances à l'aide de Matplotlib et Seaborn.",
+        "estimated_hours": 15,
         "resources": [
-          "Khan Academy – Statistiques",
-          "Think Stats (Allen Downey)"
+          "Livre : 'Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow' de Aurélien Géron (Chapitres 1 et 2)",
+          "Tutoriels de visualisation sur Kaggle Learn (Data Visualization)",
+          "Projet pratique : Nettoyage et analyse du jeu de données Titanic"
         ]
       },
       {
-        "title": "Régression linéaire",
-        "description": "Ajuster un modèle, fonction de coût, descente de gradient et évaluation par l'erreur quadratique.",
-        "estimated_hours": 12,
+        "title": "Apprentissage Supervisé : Régression et Classification",
+        "description": "Découvrez et implémentez les algorithmes fondamentaux du machine learning supervisé : Régression Linéaire, Régression Logistique, Arbres de Décision et Random Forests en utilisant Scikit-Learn.",
+        "estimated_hours": 20,
         "resources": [
-          "Cours de machine learning d'Andrew Ng",
-          "Documentation scikit-learn"
+          "Cours Machine Learning Specialization par Andrew Ng (DeepLearning.AI / Coursera)",
+          "Documentation Scikit-Learn : Guide de l'utilisateur sur les modèles linéaires et les arbres",
+          "Projet pratique : Prédiction des prix de l'immobilier avec Scikit-Learn"
         ]
       },
       {
-        "title": "Classification",
-        "description": "Régression logistique, k plus proches voisins, arbres de décision, matrice de confusion.",
-        "estimated_hours": 14,
+        "title": "Apprentissage Non Supervisé et Réduction de Dimension",
+        "description": "Explorez les algorithmes permettant d'analyser des données non étiquetées, notamment le clustering (K-Means, DBSCAN) et les techniques de réduction de dimension comme l'ACP (PCA).",
+        "estimated_hours": 15,
         "resources": [
-          "scikit-learn : guide de l'utilisateur",
-          "Hands-On Machine Learning (Aurélien Géron)"
+          "Tutoriel Real Python : K-Means Clustering in Python",
+          "Cours en ligne : Unsupervised Learning (DeepLearning.AI)",
+          "Projet pratique : Segmentation de clientèle à partir de données d'achats"
         ]
       },
       {
-        "title": "Évaluation et validation des modèles",
-        "description": "Validation croisée, surapprentissage, régularisation et choix des métriques.",
-        "estimated_hours": 10,
+        "title": "Évaluation et Optimisation des Modèles",
+        "description": "Apprenez à évaluer correctement vos modèles (Matrice de confusion, ROC-AUC, F1-Score), à éviter le surapprentissage avec la validation croisée et à optimiser les hyperparamètres (GridSearch, RandomSearch).",
+        "estimated_hours": 15,
         "resources": [
-          "scikit-learn : model evaluation",
-          "Google Machine Learning Crash Course"
+          "Guide Scikit-Learn : Model Evaluation and Hyperparameter Tuning",
+          "Article : Understanding the Bias-Variance Tradeoff (Towards Data Science)",
+          "Projet : Optimisation fine d'un classifieur de détection de fraude"
         ]
       },
       {
-        "title": "Projet final",
-        "description": "Construire un modèle de bout en bout sur un jeu de données réel et présenter les résultats.",
-        "estimated_hours": 16,
+        "title": "Projet Capstone et Introduction au Deep Learning",
+        "description": "Consolidez l'ensemble de vos compétences en menant un projet complet de bout en bout et découvrez les bases des réseaux de neurones avec TensorFlow ou PyTorch.",
+        "estimated_hours": 20,
         "resources": [
-          "Kaggle",
-          "UCI Machine Learning Repository"
+          "Compétition Kaggle pour débutants (ex: House Prices ou Spaceship Titanic)",
+          "Cours Fast.ai : Practical Deep Learning for Coders",
+          "Publication d'un projet complet sur GitHub avec rapport explicatif"
         ]
       }
     ]

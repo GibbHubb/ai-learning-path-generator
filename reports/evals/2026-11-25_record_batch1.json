@@ -1,0 +1,62 @@
+{
+  "aggregate": {
+    "schema": 1.0,
+    "category": 1.0,
+    "milestone_count": 1.0,
+    "keyword_recall": 0.96,
+    "monotonic_hours": 0.0,
+    "total": 0.792
+  },
+  "rows": [
+    {
+      "schema": 1.0,
+      "category": 1.0,
+      "milestone_count": 1.0,
+      "keyword_recall": 1.0,
+      "monotonic_hours": 0.0,
+      "total": 0.8,
+      "case": "py-data",
+      "status": 200
+    },
+    {
+      "schema": 1.0,
+      "category": 1.0,
+      "milestone_count": 1.0,
+      "keyword_recall": 1.0,
+      "monotonic_hours": 0.0,
+      "total": 0.8,
+      "case": "rest-api",
+      "status": 200
+    },
+    {
+      "schema": 1.0,
+      "category": 1.0,
+      "milestone_count": 1.0,
+      "keyword_recall": 0.8,
+      "monotonic_hours": 0.0,
+      "total": 0.76,
+      "case": "sql",
+      "status": 200
+    },
+    {
+      "schema": 1.0,
+      "category": 1.0,
+      "milestone_count": 1.0,
+      "keyword_recall": 1.0,
+      "monotonic_hours": 0.0,
+      "total": 0.8,
+      "case": "ml-fr",
+      "status": 200
+    },
+    {
+      "schema": 1.0,
+      "category": 1.0,
+      "milestone_count": 1.0,
+      "keyword_recall": 1.0,
+      "monotonic_hours": 0.0,
+      "total": 0.8,
+      "case": "figma",
+      "status": 200
+    }
+  ]
+}

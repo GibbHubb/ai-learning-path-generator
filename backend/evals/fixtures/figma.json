@@ -1,66 +1,71 @@
 {
   "case_id": "figma",
-  "source": "hand-authored",
-  "model": null,
-  "recorded_at": "2026-10-01",
-  "_note": "SYNTHETIC: written by hand as a plausible model reply, not recorded from a model (no API key was available). Re-record with `run.py --record`.",
+  "source": "recorded",
+  "model": "gemini-3.6-flash",
+  "recorded_at": "2026-11-25",
   "response": {
-    "path_title": "UI Design with Figma",
-    "path_description": "Go from a blank canvas to a clickable prototype, learning the visual design principles behind good interfaces.",
+    "path_title": "UI Design Fundamentals and Figma Mastery for Beginners",
+    "path_description": "A comprehensive, step-by-step learning path designed to build strong foundations in visual interface design while mastering Figma—from basic vector tools to advanced responsive components and interactive prototypes.",
     "category": "Design",
     "milestones": [
       {
-        "title": "Figma Essentials",
-        "description": "Frames, shapes, the layers panel, components and how to navigate a Figma file.",
-        "estimated_hours": 4,
-        "resources": [
-          "Figma Learn (official)",
-          "Figma YouTube channel"
-        ]
-      },
-      {
-        "title": "Layout and Grids",
-        "description": "Spacing systems, layout grids and Auto Layout to build responsive screens.",
-        "estimated_hours": 6,
-        "resources": [
-          "Figma Auto Layout guide",
-          "Refactoring UI"
-        ]
-      },
-      {
-        "title": "Typography",
-        "description": "Type scales, font pairing, line height and hierarchy for readable interfaces.",
-        "estimated_hours": 5,
-        "resources": [
-          "Butterick's Practical Typography",
-          "Google Fonts knowledge"
-        ]
-      },
-      {
-        "title": "Colour and Contrast",
-        "description": "Building a colour palette, contrast for accessibility, and light/dark themes.",
-        "estimated_hours": 5,
-        "resources": [
-          "WebAIM contrast checker",
-          "Refactoring UI: Working with color"
-        ]
-      },
-      {
-        "title": "Components and Design Systems",
-        "description": "Variants, properties and a small reusable component library.",
+        "title": "UI Design Foundations & Visual Principles",
+        "description": "Learn essential design principles required to create intuitive interfaces, focusing on visual hierarchy, typography, color theory, spacing systems, and layout grids.",
         "estimated_hours": 8,
         "resources": [
-          "Figma components docs",
-          "Material Design 3 guidelines"
+          "Book: 'Refactoring UI' by Adam Wathan and Steve Schoger",
+          "Course: Google UX Design Professional Certificate - Foundations of UX (Coursera)",
+          "Article Series: Practical Typography (practicaltypography.com)"
         ]
       },
       {
-        "title": "Prototyping and Handoff",
-        "description": "Interactive prototypes, transitions, user testing and developer handoff.",
+        "title": "Figma Core Interface & Vector Tools",
+        "description": "Get comfortable with the Figma canvas. Learn workspace navigation, frame setups, vector shape manipulation, text formatting, and basic alignment controls.",
         "estimated_hours": 8,
         "resources": [
-          "Figma prototyping docs",
-          "Nielsen Norman Group usability articles"
+          "Interactive Tutorial: Figma's Official 'Get Started with Figma' Video Series (YouTube)",
+          "Practice Project: Recreate 3 popular app screens (e.g., Spotify, Instagram) using basic shapes and text",
+          "Website: Figma Help Center - Learn Figma Essentials"
+        ]
+      },
+      {
+        "title": "Reusable Components & Auto Layout Mastery",
+        "description": "Master Figma's most powerful productivity features: Auto Layout for responsive containers, reusable components, component variants, and global color/text styles.",
+        "estimated_hours": 12,
+        "resources": [
+          "Course: Figma Auto Layout Masterclass (YouTube - Shift Nudge / Joey Banks tutorials)",
+          "Interactive Playground: Figma Official Auto Layout Playground File (Figma Community)",
+          "Practice Project: Build a scalable UI component library containing buttons, input fields, and cards"
+        ]
+      },
+      {
+        "title": "Interactive Prototyping & Micro-interactions",
+        "description": "Bring static designs to life. Understand transition triggers, frame overlays, interactive components, Smart Animate, and scroll behaviors to test user flows.",
+        "estimated_hours": 10,
+        "resources": [
+          "Tutorial: Advanced Prototyping in Figma (Figma YouTube Channel)",
+          "Interactive Playground: Figma Smart Animate Playground File (Figma Community)",
+          "Practice Project: Build a fully interactive 5-screen mobile checkout flow with realistic micro-interactions"
+        ]
+      },
+      {
+        "title": "Responsive Web & Mobile Layout Patterns",
+        "description": "Explore standard UI design patterns for web and mobile. Learn how to adapt desktop interfaces down to mobile screens using breakpoints and responsive design principles.",
+        "estimated_hours": 10,
+        "resources": [
+          "Website: Mobbin.com (UI/UX design reference library for real apps)",
+          "Course: Designing for Web & Mobile Screens (Interaction Design Foundation)",
+          "Practice Project: Design a responsive landing page for a SaaS product (Desktop, Tablet, and Mobile views)"
+        ]
+      },
+      {
+        "title": "Capstone Project & Developer Handoff",
+        "description": "Execute a complete UI design project from scratch. Organise design files, document UI specs, create a small design system, and prepare assets for developer handoff.",
+        "estimated_hours": 15,
+        "resources": [
+          "Guide: Designing Systems with Figma (Figma Community)",
+          "Practice Project: End-to-End Design of a Mobile App (Concept to final polished Figma prototype)",
+          "Article: How to Prepare Figma Files for Developer Handoff (UX Collective)"
         ]
       }
     ]

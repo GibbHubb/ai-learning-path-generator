@@ -4,9 +4,9 @@
     "schema": 1.0,
     "category": 1.0,
     "milestone_count": 1.0,
-    "keyword_recall": 1.0,
+    "keyword_recall": 0.9867,
     "monotonic_hours": 0.1333,
-    "total": 0.8267
+    "total": 0.824
   },
   "cases": {
     "py-data": {
@@ -29,9 +29,9 @@
       "schema": 1.0,
       "category": 1.0,
       "milestone_count": 1.0,
-      "keyword_recall": 1.0,
+      "keyword_recall": 0.8,
       "monotonic_hours": 0.0,
-      "total": 0.8
+      "total": 0.76
     },
     "ml-fr": {
       "schema": 1.0,

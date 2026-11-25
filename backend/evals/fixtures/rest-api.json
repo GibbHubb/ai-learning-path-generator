@@ -1,75 +1,71 @@
 {
   "case_id": "rest-api",
-  "source": "hand-authored",
-  "model": null,
-  "recorded_at": "2026-10-01",
-  "_note": "SYNTHETIC: written by hand as a plausible model reply, not recorded from a model (no API key was available). Re-record with `run.py --record`.",
+  "source": "recorded",
+  "model": "gemini-3.6-flash",
+  "recorded_at": "2026-11-25",
   "response": {
     "path_title": "Building Production-Ready REST APIs with FastAPI",
-    "path_description": "For developers who know Python: design, build, secure and test an HTTP API with FastAPI, Pydantic and a real database.",
+    "path_description": "An intermediate-level guide designed for developers looking to build, test, secure, and deploy high-performance, asynchronous RESTful APIs using Python's FastAPI framework.",
     "category": "Programming",
     "milestones": [
       {
-        "title": "HTTP and REST Design",
-        "description": "Methods, status codes, resources, idempotency and how to design clean endpoint URLs.",
-        "estimated_hours": 4,
-        "resources": [
-          "MDN HTTP overview",
-          "RESTful Web APIs (Richardson & Amundsen)"
-        ]
-      },
-      {
-        "title": "FastAPI Basics",
-        "description": "Path and query parameters, request bodies and automatic OpenAPI docs for your first endpoint.",
+        "title": "FastAPI Fundamentals & Async Python Basics",
+        "description": "Set up a modern Python development environment, review async/await fundamentals, and build your first endpoints using path, query, and request body parameters.",
         "estimated_hours": 6,
         "resources": [
-          "FastAPI official tutorial",
-          "TestDriven.io FastAPI course"
+          "FastAPI Official Documentation: Tutorial - User Guide",
+          "Real Python: An Simplified Guide to Async/Await in Python",
+          "Practice Project: Basic Task Manager Endpoints"
         ]
       },
       {
-        "title": "Validation with Pydantic",
-        "description": "Models, field constraints, nested schemas and turning validation errors into useful 422 responses.",
-        "estimated_hours": 6,
-        "resources": [
-          "Pydantic documentation",
-          "FastAPI: Request Body docs"
-        ]
-      },
-      {
-        "title": "Database Integration",
-        "description": "SQLAlchemy models, sessions as dependencies, migrations with Alembic, and avoiding N+1 queries.",
-        "estimated_hours": 10,
-        "resources": [
-          "SQLAlchemy 2.0 tutorial",
-          "Alembic documentation"
-        ]
-      },
-      {
-        "title": "Authentication and Authorization",
-        "description": "Password hashing, OAuth2 password flow, JWT tokens and per-route permission checks.",
-        "estimated_hours": 10,
-        "resources": [
-          "FastAPI Security docs",
-          "OWASP API Security Top 10"
-        ]
-      },
-      {
-        "title": "Testing and Error Handling",
-        "description": "pytest with TestClient, fixtures for a test database, and consistent error responses.",
+        "title": "Data Validation with Pydantic",
+        "description": "Master data validation, serialization, and schema design using Pydantic v2. Learn to write custom validators and work with complex nested request/response models.",
         "estimated_hours": 8,
         "resources": [
-          "pytest documentation",
-          "FastAPI Testing docs"
+          "Pydantic V2 Official Documentation",
+          "FastAPI Docs: Response Model & Data Handling",
+          "Practice Project: E-Commerce Product & Inventory Schema Validation"
         ]
       },
       {
-        "title": "Deployment",
-        "description": "Containerise with Docker, run behind Uvicorn/Gunicorn, configure via environment variables and add health checks.",
+        "title": "Database Integration with Async SQLAlchemy & Alembic",
+        "description": "Connect your API to a relational database using modern asynchronous SQLAlchemy ORM. Implement CRUD operations and set up Alembic for handling database migrations.",
+        "estimated_hours": 12,
+        "resources": [
+          "SQLAlchemy 2.0 Async Documentation",
+          "TestDriven.io: Developing a FastAPI App with Postgres",
+          "Practice Project: Persistent User & Task CRUD API"
+        ]
+      },
+      {
+        "title": "Dependency Injection & OAuth2 Authentication",
+        "description": "Leverage FastAPI's powerful Dependency Injection framework to streamline code reusability. Implement secure password hashing, JWT token-based authentication, and user access roles.",
+        "estimated_hours": 10,
+        "resources": [
+          "FastAPI Security & OAuth2 Documentation",
+          "Passlib & PyJWT Python Libraries",
+          "Practice Project: Secure User Authentication and Authorization System"
+        ]
+      },
+      {
+        "title": "Testing, Middleware, and Exception Handling",
+        "description": "Write comprehensive async unit and integration tests using Pytest and HTTPX. Configure custom middleware, CORS controls, and standardized API error responses.",
         "estimated_hours": 8,
         "resources": [
-          "Docker getting-started guide",
-          "FastAPI Deployment docs"
+          "FastAPI Advanced Guide: Middleware & Custom Exception Handlers",
+          "Pytest and HTTPX Async Testing Guide",
+          "Practice Project: Automated Test Suite with High Code Coverage"
+        ]
+      },
+      {
+        "title": "Containerization, Deployment, & Documentation",
+        "description": "Containerize your FastAPI application using Docker. Learn best practices for production Uvicorn configurations, CI/CD integration, and custom OpenAPI documentation.",
+        "estimated_hours": 8,
+        "resources": [
+          "FastAPI in Docker - Official Deployment Guide",
+          "Docker Docs: Multi-stage Builds for Python Applications",
+          "Practice Project: Deployed Dockerized API on Render or Fly.io"
         ]
       }
     ]
