@@ -13,6 +13,7 @@ import json
 
 from database import get_db
 from models import LearningPath, Milestone, MilestoneNote, MilestoneTask, PathRevision, User
+import link_check  # AP50
 import llm
 import usage
 from ai_service import generate_learning_path, stream_learning_path, enrich_milestone_resources, adjust_difficulty
@@ -1706,7 +1707,7 @@ async def manual_run_reminders(request: Request, db: Session = Depends(get_db)):
 @router.get("/admin/usage")
 async def admin_usage(request: Request, db: Session = Depends(get_db)):
     """AP36 — today's per-model call count, summed tokens and the oldest price-table
-    source date. Gated on the same shared-secret pattern as /jobs/run-reminders above:
+    source date, plus (AP50) the stored links' check results. Gated on the same shared-secret pattern as /jobs/run-reminders above:
     unset CRON_SECRET disables the route (503) rather than leaving it open."""
     expected = os.environ.get("CRON_SECRET")
     if not expected:
@@ -1715,7 +1716,12 @@ async def admin_usage(request: Request, db: Session = Depends(get_db)):
             detail="Usage endpoint is disabled: CRON_SECRET is not configured.")
     if not hmac.compare_digest(request.headers.get("X-Cron-Secret", ""), expected):
         raise HTTPException(status_code=401, detail="Not authenticated")
-    return usage.summary_today(db)
+    out = usage.summary_today(db)
+    # AP50 — how the model's suggested links fared, across every stored milestone
+    # (all time, not just today): verified / unverified / dead, and `unchecked` for
+    # links stored before link checking existed.
+    out["links"] = link_check.stored_link_counts(r for (r,) in db.query(Milestone.resources))
+    return out
 
 
 # ---------------------------------------------------------------------------

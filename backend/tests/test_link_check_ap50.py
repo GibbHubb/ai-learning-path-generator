@@ -469,3 +469,63 @@ def test_streaming_generation_sets_the_anonymous_owner_cookie(monkeypatch):
         listed = client.get("/api/paths").json()
         assert len(listed) == 1
         assert client.get(f"/api/paths/{listed[0]['id']}").status_code == 200
+
+
+# ── GET /api/admin/usage: the `links` block ─────────────────────────────────
+
+def _seed_links():
+    from conftest import peek
+    from models import LearningPath, Milestone
+
+    def seed(db):
+        p = LearningPath(title="P", description="d", experience_level="beginner",
+                         time_commitment="5h")
+        db.add(p)
+        db.flush()
+        cols = [
+            [{"url": "https://a", "link_status": "verified"},
+             {"url": "https://b", "link_status": "verified"},
+             {"url": "https://c", "link_status": "dead"}],
+            [{"url": "https://d", "link_status": "unverified"},
+             {"url": "https://e"}],                     # stored before AP50
+            ["The Rust Book"],                          # plain string: not a link
+        ]
+        for i, c in enumerate(cols):
+            db.add(Milestone(learning_path_id=p.id, title=f"M{i}", description="d",
+                             order=i, estimated_hours=1, resources=json.dumps(c)))
+        db.commit()
+
+    peek(seed)
+
+
+def test_admin_usage_links_block_needs_the_secret(monkeypatch):
+    from fastapi.testclient import TestClient
+    from main import app
+
+    monkeypatch.setenv("CRON_SECRET", "s3cret")
+    _seed_links()
+    with TestClient(app) as client:
+        assert client.get("/api/admin/usage").status_code == 401
+        r = client.get("/api/admin/usage", headers={"X-Cron-Secret": "wrong"})
+        assert r.status_code == 401
+        assert "links" not in r.text
+
+
+def test_admin_usage_links_block_counts_the_stored_rows(monkeypatch):
+    from fastapi.testclient import TestClient
+    from main import app
+
+    monkeypatch.setenv("CRON_SECRET", "s3cret")
+    _seed_links()
+    with TestClient(app) as client:
+        r = client.get("/api/admin/usage", headers={"X-Cron-Secret": "s3cret"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["links"] == {"verified": 2, "unverified": 1, "dead": 1,
+                             "unchecked": 1, "total": 5}
+    assert "per_model" in body  # the AP36 payload is unchanged around it
+
+
+def test_admin_usage_is_still_inside_the_route_guard():
+    import routes
+    assert ("GET", "/admin/usage") in routes._IDLESS_READS
