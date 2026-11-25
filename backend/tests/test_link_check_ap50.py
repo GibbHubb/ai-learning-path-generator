@@ -448,3 +448,24 @@ def test_a_checker_crash_keeps_the_enrichment(monkeypatch):
     stored = json.loads(peek(lambda db: db.get(Milestone, m_id).resources))
     assert [r["url"] for r in stored] == [GOOD, GONE]
     assert {r["link_status"] for r in stored} == {UNVERIFIED}
+
+
+# ── found during the AP50 browser walk: the streaming endpoint lost the anon cookie ──
+
+def test_streaming_generation_sets_the_anonymous_owner_cookie(monkeypatch):
+    """POST /api/generate/stream (the endpoint the UI calls) must hand an anonymous
+    visitor the ap_anon_id cookie, or their new path is not theirs after a reload."""
+    from fastapi.testclient import TestClient
+    from main import app
+
+    _fake_model(monkeypatch)
+    with TestClient(app) as client:
+        r = client.post("/api/generate/stream", json={
+            "goal": "Learn Rust", "experience_level": "beginner",
+            "time_commitment": "5-10 hours/week"})
+        assert r.status_code == 200
+        assert "event: done" in r.text
+        assert "ap_anon_id" in r.headers.get("set-cookie", "")
+        listed = client.get("/api/paths").json()
+        assert len(listed) == 1
+        assert client.get(f"/api/paths/{listed[0]['id']}").status_code == 200

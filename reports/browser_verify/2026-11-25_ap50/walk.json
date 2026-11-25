@@ -1,0 +1,75 @@
+{
+  "steps": [
+    {
+      "step": "generation renders milestones",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "verified chip shows text 'Link checked'",
+      "pass": true,
+      "detail": "\ud83d\udcd6 Python.org tutorial \u2713 Link checked | \ud83c\udfac Retired course page \u2715 Broken link | \ud83d\udcf0 Members-only article ? Unconfirmed"
+    },
+    {
+      "step": "dead chip shows text 'Broken link'",
+      "pass": true,
+      "detail": "\ud83d\udcd6 Python.org tutorial \u2713 Link checked | \ud83c\udfac Retired course page \u2715 Broken link | \ud83d\udcf0 Members-only article ? Unconfirmed"
+    },
+    {
+      "step": "blocked (403) chip shows 'Unconfirmed', not broken",
+      "pass": true,
+      "detail": "\ud83d\udcd6 Python.org tutorial \u2713 Link checked | \ud83c\udfac Retired course page \u2715 Broken link | \ud83d\udcf0 Members-only article ? Unconfirmed"
+    },
+    {
+      "step": "dead chip title is struck through",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "tooltip carries the explanation and the check date",
+      "pass": true,
+      "detail": "The site answered when this link was checked. Checked 11/25/2026."
+    },
+    {
+      "step": "disclaimer shown when a link is not verified",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "legacy string resources render as plain chips",
+      "pass": true,
+      "detail": "\ud83d\udcd6 Jupyter documentation | \ud83d\udcd6 Kaggle Learn: Intro to Programming"
+    },
+    {
+      "step": "no disclaimer when there are no links",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "pre-AP50 link reads 'Not checked'",
+      "pass": true,
+      "detail": "\ud83d\udcd6 Official docs \u2013 Not checked"
+    },
+    {
+      "step": "disclaimer shown for an unchecked link",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "all-verified milestone shows only 'Link checked'",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "no disclaimer when every link is verified",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "no console errors",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "console_errors": []
+}

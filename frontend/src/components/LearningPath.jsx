@@ -22,6 +22,27 @@ function parseResource(r) {
 
 const TYPE_ICON = { video: '🎬', docs: '📖', article: '📰' };
 
+// AP50 — the server asks each suggested link's site whether the page exists
+// (backend/link_check.py) and stores the answer on the resource. Shown as text
+// plus an icon, never colour alone. A resource stored before AP50 has no
+// status and reads as "Not checked".
+const LINK_STATUS = {
+    verified: { icon: '✓', label: 'Link checked', hint: 'The site answered when this link was checked.' },
+    unverified: { icon: '?', label: 'Unconfirmed', hint: 'The site did not confirm this page (it may block automated checks). Check it before relying on it.' },
+    dead: { icon: '✕', label: 'Broken link', hint: 'The site said this page does not exist, or the site could not be reached.' },
+    unchecked: { icon: '–', label: 'Not checked', hint: 'This link was suggested before links were checked.' },
+};
+
+function linkStatusOf(obj) {
+    return LINK_STATUS[obj.link_status] ? obj.link_status : 'unchecked';
+}
+
+function checkedOn(obj) {
+    if (!obj.checked_at) return '';
+    const d = new Date(obj.checked_at);
+    return Number.isNaN(d.getTime()) ? '' : ` Checked ${d.toLocaleDateString()}.`;
+}
+
 const LearningPath = ({ pathData, onBack, onRefresh, user, onSignIn }) => {
     const [milestones, setMilestones] = useState(pathData.milestones || []);
     const [expandedMilestone, setExpandedMilestone] = useState(null);
@@ -431,16 +452,22 @@ const LearningPath = ({ pathData, onBack, onRefresh, user, onSignIn }) => {
                                             {(milestone.resources || []).map((r, idx) => {
                                                 const obj = parseResource(r);
                                                 if (obj) {
+                                                    const status = linkStatusOf(obj);
+                                                    const meta = LINK_STATUS[status];
                                                     return (
                                                         <a
                                                             key={idx}
                                                             href={obj.url}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="resource-chip"
+                                                            className={`resource-chip resource-chip--${status}`}
+                                                            title={meta.hint + checkedOn(obj)}
                                                         >
-                                                            <span className="resource-type">{TYPE_ICON[obj.type] || '📖'}</span>
-                                                            <span>{obj.title}</span>
+                                                            <span className="resource-type" aria-hidden="true">{TYPE_ICON[obj.type] || '📖'}</span>
+                                                            <span className="resource-title">{obj.title}</span>
+                                                            <span className={`link-status link-status--${status}`}>
+                                                                <span aria-hidden="true">{meta.icon}</span> {meta.label}
+                                                            </span>
                                                         </a>
                                                     );
                                                 }
@@ -452,7 +479,14 @@ const LearningPath = ({ pathData, onBack, onRefresh, user, onSignIn }) => {
                                                 );
                                             })}
                                         </div>
-                                        <p className="resource-disclaimer">Links are AI-suggested — verify before using.</p>
+                                        {(milestone.resources || []).some((r) => {
+                                            const obj = parseResource(r);
+                                            return obj && linkStatusOf(obj) !== 'verified';
+                                        }) && (
+                                            <p className="resource-disclaimer">
+                                                Links are AI-suggested. The server checks each one; any not marked "Link checked" may be wrong.
+                                            </p>
+                                        )}
                                     </div>
 
                                     {/* AP8 — gated milestone completion via quiz. Signed-in users
