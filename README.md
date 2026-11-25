@@ -1,196 +1,156 @@
 # AI Learning Path Generator
 
-> Transform your learning goals into structured, actionable roadmaps
+Type a learning goal, get a structured roadmap of milestones with hour estimates and resources, and every resource link the AI suggests is checked by the server before you see it.
 
-A learning path generator that helps users master complex skills by breaking them down into structured milestones with personalized resources, time estimates, and progress tracking.
+**Live:** [ai-path-blush.vercel.app](https://ai-path-blush.vercel.app) (no sign-in needed to generate a path)
 
-[![CI](https://github.com/GibbHubb/ai-learning-path-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/GibbHubb/ai-learning-path-generator/actions/workflows/ci.yml) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115.0-green) ![React](https://img.shields.io/badge/React-18.3-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+[![CI](https://github.com/GibbHubb/ai-learning-path-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/GibbHubb/ai-learning-path-generator/actions/workflows/ci.yml) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green) ![React](https://img.shields.io/badge/React-18-blue) ![Postgres](https://img.shields.io/badge/Postgres-Supabase-336791) ![License](https://img.shields.io/badge/license-MIT-green)
 
-## Table of Contents
+![Generating a path: the milestones render, then each suggested link gets a check result](docs/media/generate.gif)
 
-- [Problem Statement](#problem-statement)
-- [Solution](#solution)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Quick Start (Docker)](#quick-start-docker)
-- [Getting Started](#getting-started)
-- [Usage](#usage)
-- [API Documentation](#api-documentation)
-- [Streaming](#streaming)
-- [Resumable Progress](#resumable-progress)
-- [Design Decisions](#design-decisions)
-- [Future Improvements](#future-improvements-v2)
-- [Time Breakdown](#time-breakdown)
+<sub>Recorded locally on the real app ([how](reports/browser_verify/2026-11-25_ap50/make_gif.py)). The path is a real `gemini-3.6-flash` reply recorded on 2026-11-25 for the eval set; the resource suggestions are scripted so the recording spends no quota, and one of them is a made-up URL, the way a model sometimes invents one. The link checks are real requests to the real sites, and the server labels the made-up page "Broken link".</sub>
 
-## Problem Statement
+## What makes this production-grade
 
-Learning complex skills is overwhelming. People struggle with:
-- **Where to start**: Too many resources, unclear prerequisites
-- **How to structure learning**: No clear path from beginner to proficient
-- **Time management**: Unrealistic expectations about time commitment
-- **Staying motivated**: Lack of visible progress and milestones
+Each item links to the code or the test that proves it.
 
-## Solution
+- **Model output is validated before it is stored.** The JSON must match [`schemas.py`](backend/schemas.py); one retry on a bad reply, then a clean error with zero rows written. [`test_schema_conformance_ap33.py`](backend/tests/test_schema_conformance_ap33.py)
+- **AI-suggested links are checked, not trusted.** [`link_check.py`](backend/link_check.py) labels every resource link verified, unconfirmed or broken, with an SSRF guard on every redirect hop and hard time limits. [`test_link_check_ap50.py`](backend/tests/test_link_check_ap50.py). See [Grounding](#grounding-every-suggested-link-is-checked).
+- **Deterministic evals with a regression gate.** A 15-goal gold set in 6 languages scored by 5 checks that never use a model. [`backend/evals/`](backend/evals/), gated in pytest by [`test_evals_ap39.py`](backend/tests/test_evals_ap39.py). See [Evaluation](#evaluation).
+- **Spend control on a free tier.** Every model call is capped (`max_tokens`, timeout) and recorded in a `model_calls` ledger; a `DAILY_CALL_BUDGET` ceiling stops calls before the provider client is built; `GET /api/admin/usage` reports it. [`usage.py`](backend/usage.py), [`test_usage_ap36.py`](backend/tests/test_usage_ap36.py)
+- **A durable generation cache.** A database table keyed on the normalised request, the model id and `PROMPT_VERSION`, so a prompt or model change never serves stale output. [`test_generation_cache_ap37.py`](backend/tests/test_generation_cache_ap37.py)
+- **Rate limiting that survives serverless cold starts.** Per visitor, stored in the database, safe under concurrent requests. [`rate_limit.py`](backend/rate_limit.py), [`test_rate_limit_ap35.py`](backend/tests/test_rate_limit_ap35.py), [`test_rate_limit_concurrency_ap35.py`](backend/tests/test_rate_limit_concurrency_ap35.py)
+- **Bounded, delimited user input.** Length limits and allowlists on every field that reaches a prompt, and user text wrapped in a labelled block. [`test_input_validation_ap34.py`](backend/tests/test_input_validation_ap34.py)
+- **An authorization guard over every route.** The test enumerates the app's routes and fails if one has no ownership check and no written exemption. [`test_route_authz_ap32.py`](backend/tests/test_route_authz_ap32.py)
+- **CI on the engine production runs.** Postgres 17 and SQLite legs over one suite, plus a floor on the collected test count so a suite that silently shrinks goes red. [`ci.yml`](.github/workflows/ci.yml)
+- **Accessibility checked in a real browser.** Keyboard-only walkthrough and axe-core reports in [`reports/browser_verify/2026-10-02_ap40`](reports/browser_verify/2026-10-02_ap40), with a static regression guard in [`test_frontend_a11y_ap40.py`](backend/tests/test_frontend_a11y_ap40.py).
+- **Config and health that fail safely.** No hardcoded secret fallback and a `.env.example` drift test ([`test_config_ap38.py`](backend/tests/test_config_ap38.py)); `/health` reports a database outage without leaking the host ([`test_health_ap49.py`](backend/tests/test_health_ap49.py)).
 
-A tool that:
-1. Takes a high-level learning goal (e.g., "Learn Full-Stack Development")
-2. Generates a structured learning path with 5-8 progressive milestones
-3. Provides time estimates, resource recommendations, and clear descriptions
-4. Enables progress tracking with visual feedback
-5. Allows regeneration and refinement of paths
+**438 automated tests** (`pytest --collect-only` on this commit), all mocked: no test can reach a model provider or the internet.
+
+## Grounding: every suggested link is checked
+
+Resources come from the model, and a model can name a page that never existed. After a path is generated, the server asks each suggested URL's site whether the page is there and stores the answer on the resource. It spends no model quota.
+
+| Label | Meaning |
+|---|---|
+| ✓ Link checked | the final response was 2xx or 3xx |
+| ? Unconfirmed | 401, 403, 405, 429, any 5xx, a timeout or a TLS error. Many real sites refuse requests from a datacentre, so a refusal is not treated as a missing page |
+| ✕ Broken link | the host does not exist, the connection is refused, or the site answers 404 or 410 |
+| – Not checked | a link stored before checking existed |
+
+- **Label, never drop.** A broken link stays on the page, muted and struck through, so a false "broken" never deletes a good resource.
+- **SSRF guard.** The server is fetching URLs a model chose, so every hop, redirects included, must be http(s) on a host that resolves only to public addresses. `127.0.0.1`, `169.254.169.254`, private ranges, `file://` and a public URL that redirects into a private network are all refused without a request.
+- **Bounded cost.** 5 seconds per URL, at most 3 redirects, a milestone's links checked concurrently under an 8 second deadline, and no response body is read (HEAD, then a GET closed at the headers when HEAD is refused). The GET fallback matters: during development `kaggle.com/learn` answered HEAD with 404 and GET with 200.
+- **Visible in the UI** as text plus an icon (never colour alone), and the "verify before using" note only appears when a milestone has a link that is not verified.
+- **Measured.** `GET /api/admin/usage` counts stored labels, and `python backend/verify_links.py --report` re-checks every stored link read-only and prints the share in each label.
+
+"Link checked" means the site answered, not that the page teaches what the title says.
+
+<!-- AP50: paste the dated output of `python backend/verify_links.py --report` against production here. -->
+
+## Evaluation
+
+[`backend/evals/`](backend/evals/) scores the generator against 15 goals ([`goldset.json`](backend/evals/goldset.json): 6 categories, 6 languages) on five deterministic checks:
+
+| Check | Passes when |
+|---|---|
+| `schema` | the model's JSON validates against `GeneratedPath` |
+| `category` | the category matches the gold label |
+| `milestone_count` | 5 to 8 milestones |
+| `keyword_recall` | the path mentions the gold keywords, written from each goal before any response existed |
+| `monotonic_hours` | `estimated_hours` never decreases |
+
+The offline run feeds stored model replies through the real `POST /api/generate` (prompt build, validation, category coercion, database write, response model), so a pipeline change moves the score. Only a live run re-measures the model.
+
+**Live results so far** (`gemini-3.6-flash`, recorded 2026-11-25, 5 of 15 cases; raw rows in [`reports/evals/`](reports/evals/)):
+
+| case | schema | category | count | keyword recall | monotonic hours | total |
+|---|---|---|---|---|---|---|
+| py-data | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.80 |
+| rest-api | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.80 |
+| sql | 1.00 | 1.00 | 1.00 | 0.80 | 0.00 | 0.76 |
+| ml-fr | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.80 |
+| figma | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.80 |
+| **aggregate** | **1.000** | **1.000** | **1.000** | **0.960** | **0.000** | **0.792** |
+
+What the live run shows:
+
+- **`monotonic_hours` drift is real.** None of the 5 live paths keeps hours non-decreasing; the model front-loads a big milestone and then shrinks the next one (py-data: 12, 15, 10, 25, 15, 20 hours). The check may be too strict for how people actually learn, or the prompt needs a rule. That is an open decision, not a hidden failure.
+- **The `sql` path never mentions indexes**, so keyword recall drops to 0.80 there.
+- Every reply validated against the schema on the first try.
+
+The other 10 fixtures are still the original hand-written ones (written before an API key was available, by the same person who wrote the keywords, so their keyword recall is 1.00 by construction). They are being re-recorded in batches of at most 5 a day, because the eval and the live demo share the free tier's 20 calls a day. Every run prints the fixtures' source and dates next to the score.
+
+Offline gate on the current mixed set (pinned in [`baseline.json`](backend/evals/baseline.json)): schema 1.000, category 1.000, milestone count 1.000, keyword recall 0.987, monotonic hours 0.133, total 0.824.
+
+```bash
+python backend/evals/run.py                    # offline: fixtures through the real app, no network
+python backend/evals/run.py --live             # real Gemini calls (asks first)
+python backend/evals/run.py --record --cases py-data,sql   # live, then overwrite those fixtures
+python backend/evals/run.py --write-baseline   # after an intended change: re-pin baseline.json
+```
+
+After any change to the prompt in `ai_service.py`: bump `PROMPT_VERSION`, re-record, review the table, then `--write-baseline`.
 
 ## Features
 
-### Core Features
-- **Intelligent Generation**: Uses GPT-4 to create personalized learning paths
-- **Structured Milestones**: Each path broken into 5-8 sequential milestones
-- **Resource Recommendations**: Curated resources for each milestone
-- **Time Estimates**: Realistic hour estimates per milestone
-- **Progress Tracking**: Mark milestones complete and visualize progress
-- **Persistent Storage**: Save and retrieve learning paths
-- **Experience Levels**: Tailored for beginner, intermediate, or advanced learners
-- **Time Commitment**: Customize based on available hours per week
+- Paths in 6 languages (English, Dutch, Spanish, French, German, Portuguese), delivered over Server-Sent Events
+- Anonymous generation; magic-link sign-in claims the paths made in that browser
+- Progress tracking with XP, streaks and badges; per-milestone sub-task checklists and notes
+- Comprehension quizzes that gate milestone completion for signed-in users
+- Difficulty feedback that adjusts the remaining milestones, with version history and restore
+- Public share links, an Explore page, public profiles with a generated social card
+- Calendar export (`.ics`) and email study reminders
 
-### UX Highlights
-- **Dark, Modern UI**: Glassmorphism effects with vibrant gradients
-- **Smooth Animations**: Fade-in effects and micro-interactions
-- **Responsive Design**: Works seamlessly on desktop and mobile
-- **Visual Progress**: Progress bars and completion badges
-- **Expandable Milestones**: Click to see detailed descriptions and resources
+## Stack
 
-## Tech Stack
-
-### Backend
-- **FastAPI** (Python): High-performance async API framework
-- **SQLAlchemy**: ORM for database interactions
-- **SQLite**: Lightweight, file-based database
-- **OpenAI API**: GPT-4 for learning path generation
-- **Pydantic**: Data validation and serialization
-
-### Frontend
-- **React 18**: Modern UI library with hooks
-- **Vite**: Fast build tool and dev server
-- **Axios**: HTTP client for API calls
-- **Vanilla CSS**: Custom design system with CSS variables
-
-### Why These Choices?
-- **FastAPI**: Aligns with company stack, excellent async support, auto-generated docs
-- **React + Vite**: Fast development, modern tooling, minimal setup
-- **SQLite**: No configuration needed, perfect for MVP, easy migration to PostgreSQL
-- **Vanilla CSS**: Full control, demonstrates CSS skills, no framework overhead
+| Layer | Choice |
+|---|---|
+| Backend | FastAPI, SQLAlchemy, Pydantic |
+| Database | Postgres on Supabase in production; SQLite for local development |
+| Model | Gemini through its OpenAI-compatible endpoint: `gemini-3.6-flash` writes paths, `gemini-3.5-flash-lite` suggests resources and writes quizzes ([`llm.py`](backend/llm.py)) |
+| Frontend | React 18, Vite, plain CSS |
+| Hosting | Vercel (static frontend and a Python serverless function), free tier |
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                         Frontend (React)                     │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │ LandingPage  │  │ LearningPath │  │  App (State) │      │
-│  └──────────────┘  └──────────────┘  └──────────────┘      │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                    HTTP/JSON (Axios)
-                            │
-┌─────────────────────────────────────────────────────────────┐
-│                      Backend (FastAPI)                       │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │   Routes     │  │  AI Service  │  │   Database   │      │
-│  │  (REST API)  │  │  (OpenAI)    │  │  (SQLite)    │      │
-│  └──────────────┘  └──────────────┘  └──────────────┘      │
-└─────────────────────────────────────────────────────────────┘
+ Browser (React SPA)
+   │  POST /api/generate/stream  (SSE)
+   ▼
+ FastAPI on Vercel ──► rate limit (DB) ──► cache lookup (DB)
+   │                                          │ miss
+   │                                          ▼
+   │                         Gemini: generate path ──► schema validation (1 retry)
+   │                                          │
+   ▼                                          ▼
+ Postgres (Supabase) ◄── path + milestones written, response streamed
+   ▲
+   │  background task, per milestone
+   └── Gemini (light model): suggest resources ──► link_check: SSRF guard,
+                                                    HEAD/GET, label each link
 ```
 
-### Data Flow
-1. User submits learning goal via form
-2. Frontend sends POST request to `/api/generate`
-3. Backend calls OpenAI API with structured prompt
-4. AI returns JSON with path title, description, and milestones
-5. Backend saves to database and returns to frontend
-6. Frontend displays interactive learning path
-7. User can mark milestones complete (PATCH `/api/milestones/{id}`)
+Every model call goes through one choke point, `llm.chat_json`, which enforces the daily budget and records the call in `model_calls`.
 
-## Quick Start (Docker)
-
-The fastest way to run both services with a single command:
+## Run it locally
 
 ```bash
-# 1. Copy the example env file and fill in your OpenAI key
-cp .env.example .env
-# Edit .env: set GEMINI_API_KEY=... (free key from aistudio.google.com)
-
-# 2. Start everything
-docker compose up --build
+cp .env.example .env            # set GEMINI_API_KEY (free key from aistudio.google.com)
+docker compose up --build       # frontend :3000, backend :8000, API docs :8000/docs
 ```
 
-| Service  | URL                        |
-|----------|----------------------------|
-| Frontend | http://localhost:3000      |
-| Backend  | http://localhost:8000      |
-| API docs | http://localhost:8000/docs |
+Or without Docker (Python 3.10+, Node 20):
 
-Stop with `docker compose down`. The SQLite database is persisted in the `db_data` Docker volume.
-
----
-
-## Getting Started
-
-### Prerequisites
-- Python 3.8+
-- Node.js 16+
-- OpenAI API key
-
-### Installation
-
-1. **Clone the repository**
 ```bash
-git clone https://github.com/GibbHubb/ai-learning-path-generator.git
-cd ai-learning-path-generator
+python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\activate
+pip install -r requirements-dev.txt                 # one list, at the repo root (Vercel reads it there)
+cd backend && python main.py                        # terminal 1: http://localhost:8000
+cd frontend && npm install && npm run dev           # terminal 2: http://localhost:5173, proxies /api to :8000
 ```
 
-2. **Set up the backend**
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-# AP31 — the dependency list lives at the repo ROOT: Vercel's Python builder
-# reads it from there and cannot follow an `-r ../file` include, so there is
-# deliberately only one copy.
-pip install -r ../requirements-dev.txt
-```
-
-3. **Configure environment variables**
-```bash
-# Create .env file in project root
-echo "GEMINI_API_KEY=your_api_key_here" > ../.env
-```
-
-4. **Set up the frontend**
-```bash
-cd ../frontend
-npm install
-```
-
-### Running the Application
-
-1. **Start the backend** (Terminal 1)
-```bash
-cd backend
-python main.py
-# Backend runs on http://localhost:8000
-```
-
-2. **Start the frontend** (Terminal 2)
-```bash
-cd frontend
-npm run dev
-# Frontend runs on http://localhost:5173
-```
-
-3. **Open your browser**
-```
-http://localhost:5173
-```
+Local development uses a SQLite file unless `DATABASE_URL` is set.
 
 ## Tests and CI
 
@@ -198,18 +158,13 @@ Every push and pull request runs [`.github/workflows/ci.yml`](.github/workflows/
 
 | Job | Engine | What it runs |
 |---|---|---|
-| `backend (postgres)` | **Postgres 17** service container, the engine production runs | `pytest backend/tests` |
-| `backend (sqlite)` | SQLite file, the local-dev default | the same suite, so the two legs are comparable |
+| `backend (postgres)` | Postgres 17 service container, the engine production runs | `pytest backend/tests` |
+| `backend (sqlite)` | SQLite file, the local default | the same suite, so the two legs are comparable |
 | `frontend` | none | `npm ci && npm run build` |
 
-Each backend leg first checks the **collected** test count against a floor (`MIN_TESTS` in the
-workflow), because a suite that silently collects fewer tests looks exactly like one that passed.
-No API key is set in CI: every test mocks the model provider.
-
-Locally:
+Each backend leg first checks the collected test count against a floor (`MIN_TESTS`), because a suite that silently collects fewer tests looks exactly like one that passed. No API key is set in CI.
 
 ```bash
-pip install -r requirements-dev.txt
 python -m pytest backend/tests -q                       # SQLite (default)
 
 # Postgres, the production engine: a throwaway local container
@@ -217,326 +172,48 @@ docker run -d --name ap-test-pg -e POSTGRES_PASSWORD=pw -p 55441:5432 postgres:1
 TEST_DATABASE_URL=postgresql://postgres:pw@127.0.0.1:55441/postgres python -m pytest backend/tests -q
 ```
 
-The suite reads `TEST_DATABASE_URL`, never `DATABASE_URL`, and refuses any host that is not
-`localhost`/`127.0.0.1`: it drops every table before every test, so it must never be able to reach
-a real database.
+The suite reads `TEST_DATABASE_URL`, never `DATABASE_URL`, and refuses any host that is not `localhost`/`127.0.0.1`: it drops every table before every test, so it must never be able to reach a real database.
 
-## Evaluating the generator (AP39)
+## API
 
-`backend/evals/` scores the learning-path generator against a gold set of 15 goals
-(`goldset.json`: 6 categories, 6 languages) on five **deterministic** checks: the model JSON
-validates against `GeneratedPath`; `category` matches; 5-8 milestones; keyword recall (the gold
-keywords were written from each goal, before any response existed); `estimated_hours`
-non-decreasing.
+Interactive docs at `/docs` when running locally. The main endpoints:
 
-```bash
-python backend/evals/run.py              # offline: fixtures through the real /api/generate, no network
-python backend/evals/run.py --live       # real Gemini calls (needs GEMINI_API_KEY, asks first)
-python backend/evals/run.py --record     # --live, then overwrite fixtures/ with the real replies
-python backend/evals/run.py --write-baseline   # after an intended change: re-pin baseline.json
-```
+| Method | Path | What it does |
+|---|---|---|
+| `POST` | `/api/generate/stream` | generate a path, streamed as SSE (the UI uses this) |
+| `POST` | `/api/generate` | generate a path, one JSON response |
+| `GET` | `/api/paths` | the caller's paths (signed-in user, or this browser's anonymous cookie) |
+| `GET` | `/api/paths/{id}` | one path the caller owns |
+| `PATCH` | `/api/milestones/{id}` | mark a milestone complete |
+| `GET` | `/api/paths/{id}/calendar.ics` | calendar export |
+| `GET` | `/api/admin/usage` | today's model calls and the stored link labels (`X-Cron-Secret` header) |
 
-`backend/tests/test_evals_ap39.py` fails if an offline score drops below `baseline.json`.
+A milestone's `resources` entries are JSON objects once enrichment has run:
 
-Read the number honestly:
-
-- **Offline** measures the *pipeline* (prompt handling, validation, category coercion, the route,
-  the response model) against fixed replies. It does **not** re-measure the model. Only `--live`
-  does that. Every run prints the fixtures' source and date beside the score.
-- ⚠️ **The current fixtures are hand-written, not recorded** (`"source": "hand-authored"`): no API
-  key was available when the harness was built. They were written by the same person who wrote
-  the keywords, so keyword recall on them is 1.00 by construction and says nothing about the
-  model. Run `--record` once with a key to replace them.
-- The aggregate is a regression signal, not a quality score.
-- After any change to the prompt in `ai_service.py`: bump `PROMPT_VERSION`, run `--record`, review
-  the table, then `--write-baseline`.
-
-## Usage
-
-1. **Enter your learning goal**
-   - Describe what you want to learn (e.g., "Machine Learning for Beginners")
-   
-2. **Select experience level**
-   - Choose: Beginner, Intermediate, or Advanced
-   
-3. **Set time commitment**
-   - Select weekly hours available for learning
-   
-4. **Generate path**
-   - Click "Generate Learning Path" and wait ~5-10 seconds
-   
-5. **Explore your path**
-   - View structured milestones in timeline format
-   - Click milestones to expand and see details
-   - Check off completed milestones
-   - Track overall progress
-
-6. **Generate new paths**
-   - Click "New Path" to create another learning roadmap
-
-## API Documentation
-
-### Endpoints
-
-#### `POST /api/generate`
-Generate a new learning path
-
-**Request Body:**
 ```json
-{
-  "goal": "Learn Full-Stack Web Development",
-  "experience_level": "beginner",
-  "time_commitment": "10-20 hours/week"
-}
+{"title": "10 minutes to pandas", "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+ "type": "docs", "link_status": "verified", "checked_at": "2026-11-25T03:05:58+00:00"}
 ```
 
-**Response:**
-```json
-{
-  "id": 1,
-  "title": "Full-Stack Web Development Mastery",
-  "description": "A comprehensive path...",
-  "experience_level": "beginner",
-  "time_commitment": "10-20 hours/week",
-  "created_at": "2024-01-22T12:00:00",
-  "milestones": [
-    {
-      "id": 1,
-      "title": "HTML & CSS Fundamentals",
-      "description": "Learn the building blocks...",
-      "order": 0,
-      "estimated_hours": 15,
-      "resources": ["MDN Web Docs", "freeCodeCamp"],
-      "completed": false,
-      "completed_at": null
-    }
-  ]
-}
-```
+## Design decisions
 
-#### `GET /api/paths`
-Get all learning paths
+- **Gemini's free tier, not a paid key.** The project runs at zero cost, so quota is the real constraint: a durable cache, a daily call budget and a light model for the high-volume calls keep the demo inside it.
+- **Validate, then store.** A malformed model reply never reaches the database; the user gets a clear retry message instead of a half-written path.
+- **Deterministic evals over LLM-as-judge.** Every check is reproducible and free to run in CI; a judge model would cost quota on every run and give a different answer each time.
+- **Label links, never drop them.** Sites block datacentre requests often enough that dropping "unreachable" links would delete good resources.
+- **Postgres in production, SQLite locally**, with CI running both so the local engine cannot hide a production bug.
 
-#### `GET /api/paths/{path_id}`
-Get a specific learning path
+## Roadmap
 
-#### `PATCH /api/milestones/{milestone_id}`
-Update milestone completion status
-
-**Request Body:**
-```json
-{
-  "completed": true
-}
-```
-
-#### `DELETE /api/paths/{path_id}`
-Delete a learning path
-
-### Interactive API Docs
-Visit `http://localhost:8000/docs` for Swagger UI documentation
-
-## Streaming
-
-Path generation uses **Server-Sent Events (SSE)** via `POST /api/generate/stream`.
-
-### How it works
-
-1. The frontend opens a streaming fetch to `/api/generate/stream`.
-2. The backend calls OpenAI (using the same prompt and in-memory cache as the sync endpoint), then yields each milestone as a separate `data:` SSE event as soon as the full response is available.
-3. Each milestone is **immediately persisted to the database** before being yielded, so partial progress is never lost.
-4. A final `event: done` carries the complete `LearningPathResponse` JSON — the frontend switches to the path view with zero extra requests.
-5. The existing sync endpoint `POST /api/generate` is **untouched** and continues to work.
-
-### SSE event format
-
-```
-data: {"id": 1, "title": "...", "order": 0, ...}
-
-data: {"id": 2, "title": "...", "order": 1, ...}
-
-event: done
-data: {"id": 7, "title": "Full path title", "milestones": [...], ...}
-```
-
-The progressive milestone list is rendered live in the generation form so users can see the path being built in real time.
-
----
-
-## Resumable Progress
-
-Every path and its completion state are stored in SQLite.
-
-- On **app load** the frontend calls `GET /api/paths` and, if a previous path exists, shows a **"Resume your learning path on [title]?"** banner with **Continue** / **Start new** buttons.
-- Clicking **Continue** restores the path view with all previously ticked milestones intact.
-- Each milestone card has a **checkbox**. Toggling it calls `PATCH /api/milestones/{id}` which sets `completed` and `completed_at` on the database row.
-- Progress is therefore persistent across browser reloads and sessions.
-
----
-
-## Design Decisions
-
-### Product Decisions
-
-**Focus on Learning Specifically**
-- Generic task breakdown tools exist, but learning has unique needs
-- Progressive structure matters (prerequisites, building blocks)
-- Resource recommendations are crucial for self-learners
-
-**AI Prompt Engineering**
-- Structured JSON output ensures consistency
-- Explicit instructions for progressive ordering
-- Request for "why" explanations to add educational value
-
-**Progress Tracking Over Collaboration**
-- MVP focuses on individual learners
-- Completion tracking provides motivation
-- Visual progress creates sense of achievement
-
-### Technical Decisions
-
-**Monorepo Structure**
-- Single repository for simplicity
-- Easy to run and deploy
-- Clear separation of concerns
-
-**SQLite for MVP**
-- Zero configuration
-- File-based, portable
-- Easy migration path to PostgreSQL
-
-**Vanilla CSS Over Tailwind**
-- Full design control
-- Demonstrates CSS expertise
-- Faster for custom design system
-- No build complexity
-
-**React State Over Redux**
-- Simple state needs (current path, view)
-- useState sufficient for MVP
-- Reduces complexity and bundle size
-
-**GPT-4 Mini for Cost Efficiency**
-- Sufficient quality for structured output
-- Faster response times
-- Lower API costs
-
-### UX Decisions
-
-**Dark Theme**
-- Modern, professional aesthetic
-- Reduces eye strain for extended use
-- Aligns with developer tools aesthetic
-
-**Glassmorphism**
-- Creates depth and visual interest
-- Modern design trend
-- Enhances premium feel
-
-**Timeline Visualization**
-- Intuitive representation of learning journey
-- Shows progression clearly
-- Familiar mental model
-
-**Expandable Milestones**
-- Reduces initial cognitive load
-- Progressive disclosure of information
-- Keeps interface clean
-
-## 🔮 Future Improvements (v2)
-
-### Features
-- **User Authentication**: Personal accounts and saved paths
-- **Path Sharing**: Share learning paths with others
-- **Community Resources**: User-submitted resource recommendations
-- **AI Refinement**: "Regenerate this milestone" for fine-tuning
-- **Calendar Integration**: Schedule milestones with deadlines
-- **Learning Analytics**: Track time spent, completion rates
-- **Skill Trees**: Visualize prerequisite relationships
-- **Mobile App**: Native iOS/Android apps
-- **Collaborative Paths**: Team learning with shared progress
-
-### Technical Improvements
-- ~~**Caching**: Cache AI responses for common goals~~ — done (AP37): a durable
-  `generation_cache` DB table replaces the old in-process dict (which almost never
-  hit on Vercel — a fresh, empty dict per recycled function instance). Keyed on a
-  SHA-256 of the normalised `(goal, experience_level, time_commitment, language,
-  model)` tuple, so casing/whitespace variants of the same goal collide and a model
-  change never silently serves stale output. Only a schema-valid result is ever
-  cached; entries expire after `CACHE_TTL_DAYS` (default 30, see `.env.example`).
-  Also closed the streaming endpoint's double provider call (`/api/generate/stream`
-  used to call the generator AND the plain generator again for the header fields).
-- ~~**Rate Limiting**: Prevent API abuse~~ — done (AP35): a durable, per-visitor,
-  database-backed limiter on every route that calls a model. See `.env.example`
-  (`TRUSTED_PROXY_HEADER`) and `backend/rate_limit.py`.
-- ~~**Cost/usage tracking**: cap and count model calls~~ — done (AP36): every
-  `llm.chat_json` call is capped (`max_tokens`, `timeout`) and recorded, win or fail,
-  in `model_calls`. A `DAILY_CALL_BUDGET` env var caps total calls per day — once spent,
-  the model-calling routes 503 without ever constructing the provider client. See
-  `.env.example` (`DAILY_CALL_BUDGET`), `backend/usage.py`, and the CRON_SECRET-gated
-  `GET /api/admin/usage` for today's per-model counts.
-- **PostgreSQL**: Production-ready database
-- **Docker**: Containerized deployment
-- **CI/CD**: Automated testing and deployment
-- **Monitoring**: Error tracking and analytics
-- **A/B Testing**: Optimize prompts and UX
-
-## Time Breakdown
-
-**Total Time: ~6 hours**
-
-- **Planning & Architecture** (45 min)
-  - Problem definition and solution design
-  - Tech stack selection
-  - Architecture planning
-
-- **Backend Development** (1.5 hours)
-  - FastAPI setup and configuration
-  - Database models and migrations
-  - AI service integration
-  - REST API endpoints
-  - Testing with Swagger UI
-
-- **Frontend Development** (2.5 hours)
-  - Vite + React setup
-  - Design system and CSS
-  - Landing page component
-  - Learning path component
-  - State management and routing
-  - Responsive design
-
-- **Integration & Testing** (45 min)
-  - Connect frontend to backend
-  - Test full user flows
-  - Fix bugs and edge cases
-  - Polish animations and UX
-
-- **Documentation** (45 min)
-  - README creation
-  - Code comments
-  - API documentation
-  - Architecture diagrams
-
-### Tradeoffs Made
-
-**Chose to prioritize:**
-- ✅ Polished, complete user experience
-- ✅ Strong visual design and animations
-- ✅ Comprehensive documentation
-- ✅ Clean, maintainable code
-
-**Deferred for v2:**
-- ⏭ User authentication
-- ⏭ Path history/browsing
-- ⏭ Advanced AI features (refinement, chat)
-- ⏭ Deployment to production
-- ⏭ Automated tests
+- Retrieval over a curated resource catalogue, so links come from known sources instead of model memory
+- Automatic replacement of broken links
+- Latency columns on the model-call ledger (needs migrations, which are not in place yet)
+- Alembic migrations
 
 ## License
 
-MIT License - feel free to use this project for learning or inspiration!
+MIT
 
 ## Author
 
-**Max**
-- GitHub: [@GibbHubb](https://github.com/GibbHubb)
+**Max** · [GitHub @GibbHubb](https://github.com/GibbHubb)
