@@ -9,6 +9,7 @@ from typing import Annotated
 
 from pydantic import Field, TypeAdapter, ValidationError
 
+import link_check
 import llm
 from database import isolated_session
 from models import GenerationCache
@@ -524,6 +525,11 @@ def enrich_milestone_resources(milestone_id: int, title: str, description: str, 
         if not isinstance(parsed, list):
             logger.warning(f"Enrichment for milestone {milestone_id}: expected list, got {type(parsed)}")
             return
+
+        # AP50 — ask each suggested URL's server whether it exists, before the write
+        # and outside any DB session (up to link_check.DEADLINE seconds of network).
+        # Labels, never drops; never raises; spends no model call.
+        parsed = link_check.annotate_resources(parsed)
 
         # AP41 — isolated_session(), not SessionLocal(): on Postgres the app's
         # pool is ONE connection (database.py). backfill_enrichment.main() holds

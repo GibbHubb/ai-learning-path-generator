@@ -335,3 +335,116 @@ def test_stored_link_counts():
     ]
     assert link_check.stored_link_counts(columns) == {
         "verified": 1, "unverified": 1, "dead": 1, "unchecked": 2, "total": 5}
+
+
+# ── wired into enrichment ───────────────────────────────────────────────────
+
+GOOD, GONE = "https://docs.example.org/guide", "https://example.org/removed"
+ENRICHMENT = [
+    {"title": "Guide", "url": GOOD, "type": "docs"},
+    {"title": "Old talk", "url": GONE, "type": "video"},
+]
+
+
+def _fake_model(monkeypatch, n_milestones=2):
+    """llm.chat_json scripted: the main model writes the path, the light model the
+    resources. Returns the list every call is appended to."""
+    import llm
+
+    calls = []
+
+    def chat_json(system, user, json_object=True, light=False, **kw):
+        calls.append("light" if light else "main")
+        if light:
+            return json.dumps(ENRICHMENT)
+        return json.dumps({
+            "path_title": "Rust", "path_description": "d", "category": "Programming",
+            "milestones": [{"title": f"M{i}", "description": "d", "estimated_hours": 1,
+                            "resources": []} for i in range(n_milestones)],
+        })
+
+    monkeypatch.setattr(llm, "provider", lambda: "gemini")
+    monkeypatch.setattr(llm, "resolved_model", lambda light=False: "test-model")
+    monkeypatch.setattr(llm, "chat_json", chat_json)
+    return calls
+
+
+def _generate_and_read(client):
+    r = client.post("/api/generate", json={
+        "goal": "Learn Rust", "experience_level": "beginner",
+        "time_commitment": "5-10 hours/week"})
+    assert r.status_code == 200, r.text
+    path = client.get(f"/api/paths/{r.json()['id']}")
+    assert path.status_code == 200, path.text
+    return path.json()
+
+
+def test_generation_stores_a_label_on_every_enriched_resource(monkeypatch):
+    from fastapi.testclient import TestClient
+    from main import app
+
+    _fake_model(monkeypatch)
+    Server({GOOD: 200, GONE: 404}).install(monkeypatch)
+    with TestClient(app) as client:
+        path = _generate_and_read(client)
+    seen = []
+    for m in path["milestones"]:
+        resources = [json.loads(r) for r in m["resources"]]
+        assert len(resources) == 2
+        for r in resources:
+            assert r["link_status"] in (VERIFIED, DEAD)
+            assert r["checked_at"]
+            seen.append((r["url"], r["link_status"]))
+    assert set(seen) == {(GOOD, VERIFIED), (GONE, DEAD)}
+
+
+def test_link_checking_adds_zero_model_calls(monkeypatch):
+    """The same generation with and without the checker makes the same calls."""
+    from fastapi.testclient import TestClient
+    from main import app
+
+    Server({GOOD: 200, GONE: 404}).install(monkeypatch)
+    with_check = _fake_model(monkeypatch)
+    with TestClient(app) as client:
+        _generate_and_read(client)
+
+    from database import Base, engine  # fresh rows (and no cache hit) for the second run
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+
+    monkeypatch.setattr(link_check, "annotate_resources", lambda resources: resources)
+    without_check = _fake_model(monkeypatch)
+    with TestClient(app) as client:
+        _generate_and_read(client)
+
+    assert with_check == without_check == ["main", "light", "light"]
+
+
+def test_a_checker_crash_keeps_the_enrichment(monkeypatch):
+    import ai_service
+    from conftest import peek
+    from models import LearningPath, Milestone
+
+    _fake_model(monkeypatch)
+
+    def boom(*a, **k):
+        raise RuntimeError("checker exploded")
+
+    monkeypatch.setattr(link_check, "check_urls_sync", boom)
+
+    def seed(db):
+        p = LearningPath(title="P", description="d", experience_level="beginner",
+                         time_commitment="5h")
+        db.add(p)
+        db.flush()
+        m = Milestone(learning_path_id=p.id, title="M", description="d", order=0,
+                      estimated_hours=1, resources="[]")
+        db.add(m)
+        db.commit()
+        return m.id
+
+    m_id = peek(seed)
+    ai_service.enrich_milestone_resources(m_id, "M", "d", "goal")
+    stored = json.loads(peek(lambda db: db.get(Milestone, m_id).resources))
+    assert [r["url"] for r in stored] == [GOOD, GONE]
+    assert {r["link_status"] for r in stored} == {UNVERIFIED}
