@@ -600,3 +600,76 @@ def test_verify_links_refuses_without_a_database(monkeypatch):
 
     monkeypatch.delenv("DATABASE_URL", raising=False)
     assert verify_links.main(["--report"]) == 2
+
+
+# ── code review, 2026-11-25 ─────────────────────────────────────────────────
+
+def test_deadline_holds_against_a_resolver_that_never_answers(monkeypatch):
+    """A stuck DNS lookup runs on a worker thread that cannot be cancelled. It must
+    not hold check_urls_sync past the deadline (asyncio.run joins its DEFAULT
+    executor on exit, so the lookup must not run there)."""
+    import threading
+
+    release = threading.Event()
+
+    def stuck(host):
+        release.wait(10)
+        return [PUBLIC]
+
+    Server().install(monkeypatch)
+    monkeypatch.setattr(link_check, "_resolve", stuck)
+    started = time.monotonic()
+    try:
+        out = check(["https://slow-dns.example.org/"], deadline=0.5)
+    finally:
+        release.set()
+    assert out == {"https://slow-dns.example.org/": UNVERIFIED}
+    assert time.monotonic() - started < 2.0
+
+
+def test_annotate_survives_a_non_string_url(monkeypatch):
+    Server({"https://example.org/": 200}).install(monkeypatch)
+    out = link_check.annotate_resources([
+        {"title": "list url", "url": ["https://example.org/"], "type": "docs"},
+        {"title": "ok", "url": "https://example.org/", "type": "docs"},
+    ])
+    assert [r["link_status"] for r in out] == [UNVERIFIED, VERIFIED]
+
+
+def test_verify_links_ignores_a_query_string_and_stays_read_only(tmp_path):
+    import sqlalchemy
+    import verify_links
+
+    db = _report_db(tmp_path)
+    engine = verify_links._engine(f"sqlite:///{db.as_posix()}?check_same_thread=false")
+    try:
+        with engine.connect() as conn:
+            assert conn.execute(sqlalchemy.text("SELECT count(*) FROM milestones")).scalar() == 3
+            with pytest.raises(sqlalchemy.exc.OperationalError):
+                conn.execute(sqlalchemy.text("DELETE FROM milestones"))
+    finally:
+        engine.dispose()
+
+
+def test_verify_links_refuses_an_in_memory_database():
+    import verify_links
+
+    with pytest.raises(SystemExit):
+        verify_links._engine("sqlite://")
+
+
+@pytest.mark.parametrize("url", [
+    "http://127.0.0.1\@public.example.org/",
+    "http://public.example.org\@127.0.0.1/",
+    "http://public.example.org/\r\nHost: 127.0.0.1",
+    "http://a@b@127.0.0.1/",
+])
+def test_tricky_authorities_are_refused_without_a_request(monkeypatch, url):
+    """review, 2026-11-25: the guard and httpx must never judge different hosts."""
+    s = Server().install(monkeypatch)
+    assert check([url]) == {url: UNVERIFIED}
+    assert s.requests == []
+
+
+def test_client_ignores_proxy_environment():
+    assert link_check._client_kwargs()["trust_env"] is False

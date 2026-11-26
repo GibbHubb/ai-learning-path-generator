@@ -8,7 +8,7 @@
     {
       "step": "labels appear on the fresh path without a reload",
       "pass": true,
-      "detail": "2.8s after the path rendered"
+      "detail": "3.3s after the path rendered"
     },
     {
       "step": "verified chip shows text 'Link checked'",
@@ -33,7 +33,7 @@
     {
       "step": "tooltip carries the explanation and the check date",
       "pass": true,
-      "detail": "The site answered when this link was checked. Checked 11/25/2026."
+      "detail": "The site answered when this link was checked. Checked 11/26/2026."
     },
     {
       "step": "disclaimer shown when a link is not verified",
@@ -43,7 +43,7 @@
     {
       "step": "legacy string resources render as plain chips",
       "pass": true,
-      "detail": "\ud83d\udcd6 Jupyter documentation | \ud83d\udcd6 Kaggle Learn: Intro to Programming"
+      "detail": "\ud83d\udcd6 Corey Schafer's Python Beginner Series (YouTube) | \ud83d\udcd6 Real Python: Python Data Structures Tutorial | \ud83d\udcd6 Exercism.org - Python Practice Track"
     },
     {
       "step": "no disclaimer when there are no links",

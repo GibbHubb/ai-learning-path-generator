@@ -2,9 +2,9 @@
 
 Usage: python stub_server.py <port> <db_path>
 
-* generation: the AP39 `py-data` fixture (5 milestones, plain-string resources).
+* generation: the AP39 `py-data` fixture (6 milestones, plain-string resources).
 * enrichment: milestone 1 gets three links (one per label), milestones 2+ get one
-  verified link, except "Working in Jupyter Notebooks", whose enrichment reply is
+  verified link, except "Control Flow & Complex Data Structures", whose enrichment reply is
   not a list, so it keeps the legacy plain-string resources.
 * link checks: link_check's DNS and HTTP are an in-process fake: /ok -> 200,
   /gone -> 404, /blocked -> 403. Nothing leaves the machine.
@@ -35,13 +35,13 @@ FIX = json.loads((BACKEND / "evals" / "fixtures" / "py-data.json").read_text(enc
 
 def fake_chat_json(system, user, **kwargs):
     if "learning resource curator" in user:
-        if "Python Fundamentals" in user:
+        if "Python Basics" in user:
             return json.dumps([
                 {"title": "Python.org tutorial", "url": "https://docs.example.org/ok", "type": "docs"},
                 {"title": "Retired course page", "url": "https://courses.example.org/gone", "type": "video"},
                 {"title": "Members-only article", "url": "https://news.example.org/blocked", "type": "article"},
             ])
-        if "Working in Jupyter" in user:
+        if "Control Flow" in user:
             return json.dumps({"not": "a list"})
         return json.dumps([{"title": "Official docs", "url": "https://docs.example.org/ok", "type": "docs"}])
     return json.dumps(FIX["response"], ensure_ascii=False)

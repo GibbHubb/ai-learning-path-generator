@@ -26,7 +26,7 @@ Each item links to the code or the test that proves it.
 - **Accessibility checked in a real browser.** Keyboard-only walkthrough and axe-core reports in [`reports/browser_verify/2026-10-02_ap40`](reports/browser_verify/2026-10-02_ap40), with a static regression guard in [`test_frontend_a11y_ap40.py`](backend/tests/test_frontend_a11y_ap40.py).
 - **Config and health that fail safely.** No hardcoded secret fallback and a `.env.example` drift test ([`test_config_ap38.py`](backend/tests/test_config_ap38.py)); `/health` reports a database outage without leaking the host ([`test_health_ap49.py`](backend/tests/test_health_ap49.py)).
 
-**438 automated tests** (`pytest --collect-only` on this commit), all mocked: no test can reach a model provider or the internet.
+**447 automated tests** (`pytest --collect-only` on this commit). The suite mocks the model provider and the link checker's DNS and HTTP, so it needs no API key and no network.
 
 ## Grounding: every suggested link is checked
 

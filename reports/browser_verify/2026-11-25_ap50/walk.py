@@ -68,7 +68,7 @@ with sync_playwright() as p:
     # Enrichment runs as BackgroundTasks after the response; wait until it lands.
     for _ in range(40):
         rows = sqlite3.connect(DB).execute("SELECT title, resources FROM milestones ORDER BY id").fetchall()
-        if all("link_status" in (r or "") for t, r in rows if not t.startswith("Working in Jupyter")):
+        if all("link_status" in (r or "") for t, r in rows if not t.startswith("Control Flow")):
             break
         time.sleep(0.5)
 

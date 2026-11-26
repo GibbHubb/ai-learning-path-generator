@@ -1705,10 +1705,15 @@ async def manual_run_reminders(request: Request, db: Session = Depends(get_db)):
 
 
 @router.get("/admin/usage")
-async def admin_usage(request: Request, db: Session = Depends(get_db)):
+def admin_usage(request: Request, db: Session = Depends(get_db)):
     """AP36 — today's per-model call count, summed tokens and the oldest price-table
-    source date, plus (AP50) the stored links' check results. Gated on the same shared-secret pattern as /jobs/run-reminders above:
-    unset CRON_SECRET disables the route (503) rather than leaving it open."""
+    source date, plus (AP50) the stored links' check results. Gated on the same
+    shared-secret pattern as /jobs/run-reminders above: unset CRON_SECRET disables
+    the route (503) rather than leaving it open.
+
+    AP50 — a plain def, so FastAPI runs it in the threadpool: the `links` block scans
+    every stored milestone, which must not block the event loop (and the SSE streams
+    on it) while it runs."""
     expected = os.environ.get("CRON_SECRET")
     if not expected:
         raise HTTPException(

@@ -108,6 +108,16 @@ def guard(url: str) -> None:
     host = parts.hostname
     if not host:
         raise Refused("no host")
+    # httpx connects using its OWN parser. If it reads a different host out of a
+    # tricky authority (backslashes, stacked '@', control characters), the host
+    # judged here is not the host contacted: refuse rather than guess (review).
+    if "\\" in url or any(ord(c) < 32 or ord(c) == 127 for c in url):
+        raise Refused("backslash or control character in URL")
+    try:
+        if httpx.URL(url).host.lower().rstrip(".") != host.lower().rstrip("."):
+            raise Refused("URL parsers disagree on the host")
+    except httpx.InvalidURL as e:
+        raise Refused(f"httpx cannot parse the URL: {e}") from e
     try:
         ipaddress.ip_address(host)
         addresses = [host]  # a literal IP: nothing to resolve
@@ -118,6 +128,11 @@ def guard(url: str) -> None:
     bad = [a for a in addresses if not _is_public(a)]
     if bad:
         raise Refused(f"{host} resolves to a non-public address")
+
+
+# Bounded: if 8 lookups are stuck at once, later ones queue and their links come
+# back `unverified` at the deadline. Degrades, never raises.
+_DNS_POOL = concurrent.futures.ThreadPoolExecutor(max_workers=8, thread_name_prefix="link-dns")
 
 
 # ── one URL ─────────────────────────────────────────────────────────────────
@@ -144,7 +159,11 @@ async def _check_one(client: httpx.AsyncClient, url: str) -> str:
     current = url
     for _hop in range(MAX_REDIRECTS + 1):
         try:
-            await asyncio.to_thread(guard, current)
+            # On a pool of our own, not asyncio's default executor: asyncio.run() joins
+            # the default executor before it returns, so a resolver that never answers
+            # would hold the caller past DEADLINE (code review, 2026-11-25). A stuck
+            # lookup here only occupies one of these threads until the OS gives up.
+            await asyncio.get_running_loop().run_in_executor(_DNS_POOL, guard, current)
         except HostNotFound:
             return DEAD
         except Refused as e:
@@ -187,6 +206,9 @@ def _client_kwargs() -> dict:
         "timeout": httpx.Timeout(PER_URL_TIMEOUT),
         "headers": {"User-Agent": USER_AGENT, "Accept": "*/*"},
         "follow_redirects": False,  # every hop goes back through guard()
+        # No proxy from the environment: with HTTP(S)_PROXY set, the connect target
+        # would be the proxy, not the host guard() judged.
+        "trust_env": False,
     }
 
 
@@ -252,7 +274,8 @@ def annotate_resources(resources: list) -> list:
     for r in resources:
         if isinstance(r, dict):
             url = r.get("url")
-            r = {**r, "link_status": labels.get(url, UNVERIFIED), "checked_at": stamp}
+            label = labels.get(url, UNVERIFIED) if isinstance(url, str) else UNVERIFIED
+            r = {**r, "link_status": label, "checked_at": stamp}
         out.append(r)
     return out
 

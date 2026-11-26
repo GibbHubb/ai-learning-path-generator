@@ -37,17 +37,24 @@ function linkStatusOf(obj) {
     return LINK_STATUS[obj.link_status] ? obj.link_status : 'unchecked';
 }
 
-// True while some milestone still shows the generator's plain-string resources,
-// i.e. its background enrichment + link check has not landed yet.
-function awaitingLinkChecks(milestones) {
-    return milestones.some((m) => !(m.resources || []).some((r) => {
+function hasCheckedLinks(m) {
+    return (m.resources || []).some((r) => {
         const obj = parseResource(r);
         return obj && obj.link_status;
-    }));
+    });
 }
 
+// True while some milestone still shows the generator's plain-string resources,
+// i.e. its background enrichment + link check has not landed yet. A milestone
+// with no resources at all has nothing to wait for.
+function awaitingLinkChecks(milestones) {
+    return milestones.some((m) => (m.resources || []).length > 0 && !hasCheckedLinks(m));
+}
+
+// Enrichment runs milestone by milestone after the response (a model call plus up
+// to 8 s of link checks each), so an 8-milestone path can take a minute or two.
 const LINK_POLL_MS = 3000;
-const LINK_POLL_MAX = 20; // one minute, then stop: a failed enrichment never lands
+const LINK_POLL_MAX = 60; // three minutes, then stop: a failed enrichment never lands
 
 function checkedOn(obj) {
     if (!obj.checked_at) return '';
@@ -92,9 +99,12 @@ const LearningPath = ({ pathData, onBack, onRefresh, user, onSignIn }) => {
                 const res = await axios.get(`${API_BASE}/paths/${pathData.id}`, { withCredentials: true });
                 if (cancelled) return;
                 const fresh = res.data.milestones || [];
+                // Upgrade only: take a milestone's resources once they carry checked
+                // links, and never let a slower, older response replace them (or
+                // anything a restore / difficulty change put there meanwhile).
                 setMilestones((prev) => prev.map((m) => {
                     const f = fresh.find((x) => x.id === m.id);
-                    return f ? { ...m, resources: f.resources } : m;
+                    return f && hasCheckedLinks(f) && !hasCheckedLinks(m) ? { ...m, resources: f.resources } : m;
                 }));
                 if (!awaitingLinkChecks(fresh)) return;
             } catch { /* keep what is on screen; try again */ }

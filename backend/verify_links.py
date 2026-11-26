@@ -25,7 +25,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from sqlalchemy import create_engine, text  # noqa: E402
+from sqlalchemy import create_engine, make_url, text  # noqa: E402
 
 import link_check  # noqa: E402
 
@@ -34,8 +34,11 @@ LIVE_LABELS = (link_check.VERIFIED, link_check.UNVERIFIED, link_check.DEAD)
 
 def _engine(url: str):
     if url.startswith("sqlite"):
-        path = url.split("///", 1)[1]
-        # mode=ro: the driver itself refuses any write.
+        path = make_url(url).database
+        if not path or path == ":memory:":
+            raise SystemExit("refusing: an in-memory SQLite database has no stored links")
+        # mode=ro: the driver itself refuses any write. Any query string on the
+        # original URL is dropped on purpose; it cannot weaken mode=ro.
         return create_engine(f"sqlite:///file:{path}?mode=ro&uri=true")
     return create_engine(url, pool_size=1, max_overflow=0)
 
