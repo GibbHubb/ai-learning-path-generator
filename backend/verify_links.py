@@ -6,7 +6,7 @@
     python backend/verify_links.py --report --json out.json
 
 Reads every milestone's `resources`, re-checks each distinct link with the same
-checker enrichment uses (backend/link_check.py: SSRF guard, 5 s per URL, at most
+checker enrichment uses (backend/link_check.py: SSRF guard, 4 s per URL, at most
 3 redirects, no response body read), and prints total and per-label counts and
 percentages. It also prints the labels already stored on those rows.
 

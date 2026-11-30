@@ -15,7 +15,8 @@ Three labels (plus one for links stored before AP50):
     unchecked   (never written here) a resource stored before link checking existed
 
 Costs are bounded on purpose (enrichment runs inside a serverless function):
-    * each URL gets PER_URL_TIMEOUT seconds in total, at most MAX_REDIRECTS hops;
+    * each URL gets PER_URL_TIMEOUT seconds in total, at most MAX_REDIRECTS hops,
+      on port 80 or 443 only;
     * one milestone's links are checked concurrently under DEADLINE seconds;
     * no response body is read: HEAD first, and when HEAD is refused a streamed
       GET whose body is never iterated (closed as soon as the headers arrive).
@@ -36,6 +37,7 @@ import concurrent.futures
 import ipaddress
 import json
 import logging
+import re
 import socket
 from datetime import datetime, timezone
 from urllib.parse import urljoin, urlsplit
@@ -50,8 +52,11 @@ DEAD = "dead"
 UNCHECKED = "unchecked"
 STATUSES = (VERIFIED, UNVERIFIED, DEAD, UNCHECKED)
 
-PER_URL_TIMEOUT = 5.0   # seconds, the whole URL: every hop and both methods
-DEADLINE = 8.0          # seconds, all of one milestone's links together
+# Enrichment runs milestone by milestone in a BackgroundTask after the response, in
+# the same Vercel function invocation, so these bound the tail: 8 milestones add
+# at most 32 s of link checks (review, 2026-11-30: was 5 s / 8 s).
+PER_URL_TIMEOUT = 4.0   # seconds, the whole URL: every hop and both methods
+DEADLINE = 4.0          # seconds, all of one milestone's links together
 MAX_REDIRECTS = 3
 
 DEAD_CODES = {404, 410}
@@ -85,6 +90,9 @@ def _system_resolve(host: str) -> list[str]:
 _resolve = _system_resolve  # tests replace this: no real DNS in CI
 
 
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
+
+
 def _is_public(ip: str) -> bool:
     try:
         addr = ipaddress.ip_address(ip.split("%", 1)[0])
@@ -93,6 +101,10 @@ def _is_public(ip: str) -> bool:
     # IPv4-mapped IPv6 (::ffff:127.0.0.1) is judged by the IPv4 address inside it.
     if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
         addr = addr.ipv4_mapped
+    # NAT64 (64:ff9b::/96) wraps an IPv4 address that a NAT64 gateway would reach;
+    # Python calls the prefix global, so refuse it outright (review, 2026-11-30).
+    if isinstance(addr, ipaddress.IPv6Address) and addr in _NAT64:
+        return False
     return addr.is_global and not addr.is_multicast
 
 
@@ -108,6 +120,14 @@ def guard(url: str) -> None:
     host = parts.hostname
     if not host:
         raise Refused("no host")
+    try:
+        port = parts.port
+    except ValueError as e:
+        raise Refused(f"bad port: {e}") from e
+    if port not in (None, 80, 443):
+        # Real learning resources live on the default ports; anything else is the
+        # shape of an internal-service probe (review, 2026-11-30).
+        raise Refused(f"port {port} is not 80 or 443")
     # httpx connects using its OWN parser. If it reads a different host out of a
     # tricky authority (backslashes, stacked '@', control characters), the host
     # judged here is not the host contacted: refuse rather than guess (review).
@@ -255,17 +275,21 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+_HTTP_URL = re.compile(r"^https?://", re.I)
+
+
 def annotate_resources(resources: list) -> list:
     """Return `resources` with `link_status` and `checked_at` on every dict resource.
 
     A failure inside the checker labels every link `unverified`; it never raises,
     so the enrichment it decorates is never lost. A dict with no usable URL is
-    `unverified` (nothing to check). Plain-string resources (the pre-enrichment
+    `unverified` (nothing to check), and a non-http(s) URL (javascript:, data:, ...)
+    is `dead` without a request. Plain-string resources (the pre-enrichment
     shape) carry no URL and are returned unchanged.
     """
     urls = [r.get("url") for r in resources if isinstance(r, dict)]
     try:
-        labels = check_urls_sync([u for u in urls if isinstance(u, str) and u])
+        labels = check_urls_sync([u for u in urls if isinstance(u, str) and _HTTP_URL.match(u)])
     except Exception:  # noqa: BLE001
         logger.warning("link_check: checker failed; every link marked unverified", exc_info=True)
         labels = {}
@@ -274,7 +298,14 @@ def annotate_resources(resources: list) -> list:
     for r in resources:
         if isinstance(r, dict):
             url = r.get("url")
-            label = labels.get(url, UNVERIFIED) if isinstance(url, str) else UNVERIFIED
+            if isinstance(url, str) and url and not _HTTP_URL.match(url):
+                # javascript:, data:, ftp:, a bare path: never a usable link for a
+                # learner, so "dead", and the UI never makes it clickable.
+                label = DEAD
+            elif isinstance(url, str):
+                label = labels.get(url, UNVERIFIED)
+            else:
+                label = UNVERIFIED
             r = {**r, "link_status": label, "checked_at": stamp}
         out.append(r)
     return out

@@ -26,7 +26,7 @@ Each item links to the code or the test that proves it.
 - **Accessibility checked in a real browser.** Keyboard-only walkthrough and axe-core reports in [`reports/browser_verify/2026-10-02_ap40`](reports/browser_verify/2026-10-02_ap40), with a static regression guard in [`test_frontend_a11y_ap40.py`](backend/tests/test_frontend_a11y_ap40.py).
 - **Config and health that fail safely.** No hardcoded secret fallback and a `.env.example` drift test ([`test_config_ap38.py`](backend/tests/test_config_ap38.py)); `/health` reports a database outage without leaking the host ([`test_health_ap49.py`](backend/tests/test_health_ap49.py)).
 
-**447 automated tests** (`pytest --collect-only` on this commit). The suite mocks the model provider and the link checker's DNS and HTTP, so it needs no API key and no network.
+**480 automated tests** (`pytest --collect-only` on this commit). The suite mocks the model provider and the link checker's DNS and HTTP, so it needs no API key and no network.
 
 ## Grounding: every suggested link is checked
 
@@ -36,12 +36,12 @@ Resources come from the model, and a model can name a page that never existed. A
 |---|---|
 | ✓ Link checked | the final response was 2xx or 3xx |
 | ? Unconfirmed | 401, 403, 405, 429, any 5xx, a timeout or a TLS error. Many real sites refuse requests from a datacentre, so a refusal is not treated as a missing page |
-| ✕ Broken link | the host does not exist, the connection is refused, or the site answers 404 or 410 |
+| ✕ Broken link | the host does not exist, the connection is refused, the site answers 404 or 410, or the URL is not http(s) (a `javascript:` or `data:` URL is never made clickable) |
 | – Not checked | a link stored before checking existed |
 
 - **Label, never drop.** A broken link stays on the page, muted and struck through, so a false "broken" never deletes a good resource.
 - **SSRF guard.** The server is fetching URLs a model chose, so every hop, redirects included, must be http(s) on a host that resolves only to public addresses. `127.0.0.1`, `169.254.169.254`, private ranges, `file://` and a public URL that redirects into a private network are all refused without a request.
-- **Bounded cost.** 5 seconds per URL, at most 3 redirects, a milestone's links checked concurrently under an 8 second deadline, and no response body is read (HEAD, then a GET closed at the headers when HEAD is refused). The GET fallback matters: during development `kaggle.com/learn` answered HEAD with 404 and GET with 200.
+- **Bounded cost.** 4 seconds per URL, ports 80 and 443 only, at most 3 redirects, a milestone's links checked concurrently under a 4 second deadline, and no response body is read (HEAD, then a GET closed at the headers when HEAD is refused). The GET fallback matters: during development `kaggle.com/learn` answered HEAD with 404 and GET with 200.
 - **Visible in the UI** as text plus an icon (never colour alone), and the "verify before using" note only appears when a milestone has a link that is not verified.
 - **Measured.** `GET /api/admin/usage` counts stored labels, and `python backend/verify_links.py --report` re-checks every stored link read-only and prints the share in each label.
 

@@ -1704,6 +1704,9 @@ async def manual_run_reminders(request: Request, db: Session = Depends(get_db)):
     return summary
 
 
+ADMIN_LINKS_SCAN_CAP = 5000  # AP50 — newest milestones the `links` block reads
+
+
 @router.get("/admin/usage")
 def admin_usage(request: Request, db: Session = Depends(get_db)):
     """AP36 — today's per-model call count, summed tokens and the oldest price-table
@@ -1725,7 +1728,16 @@ def admin_usage(request: Request, db: Session = Depends(get_db)):
     # AP50 — how the model's suggested links fared, across every stored milestone
     # (all time, not just today): verified / unverified / dead, and `unchecked` for
     # links stored before link checking existed.
-    out["links"] = link_check.stored_link_counts(r for (r,) in db.query(Milestone.resources))
+    # Capped at the newest ADMIN_LINKS_SCAN_CAP milestones (review, 2026-11-30): the
+    # labels live inside a JSON text column, so this is a Python scan, and it must
+    # not grow without bound. The response says whether the cap cut it short.
+    rows = (db.query(Milestone.resources).order_by(Milestone.id.desc())
+            .limit(ADMIN_LINKS_SCAN_CAP + 1).all())
+    capped = len(rows) > ADMIN_LINKS_SCAN_CAP
+    rows = rows[:ADMIN_LINKS_SCAN_CAP]
+    links = link_check.stored_link_counts(r for (r,) in rows)
+    links.update(milestones_scanned=len(rows), scan_cap=ADMIN_LINKS_SCAN_CAP, capped=capped)
+    out["links"] = links
     return out
 
 

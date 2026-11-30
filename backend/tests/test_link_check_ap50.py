@@ -522,7 +522,8 @@ def test_admin_usage_links_block_counts_the_stored_rows(monkeypatch):
     assert r.status_code == 200
     body = r.json()
     assert body["links"] == {"verified": 2, "unverified": 1, "dead": 1,
-                             "unchecked": 1, "total": 5}
+                             "unchecked": 1, "total": 5, "milestones_scanned": 3,
+                             "scan_cap": 5000, "capped": False}
     assert "per_model" in body  # the AP36 payload is unchanged around it
 
 
@@ -673,3 +674,55 @@ def test_tricky_authorities_are_refused_without_a_request(monkeypatch, url):
 
 def test_client_ignores_proxy_environment():
     assert link_check._client_kwargs()["trust_env"] is False
+
+
+# ── independent review, 2026-11-30 ──────────────────────────────────────────
+
+@pytest.mark.parametrize("url", [
+    "javascript:alert(document.cookie)", "JavaScript:alert(1)",
+    "data:text/html,<script>alert(1)</script>", "ftp://example.org/x", "/relative/path",
+])
+def test_annotate_labels_non_http_urls_dead_without_a_request(monkeypatch, url):
+    s = Server().install(monkeypatch)
+    out = link_check.annotate_resources([{"title": "x", "url": url, "type": "docs"}])
+    assert out[0]["link_status"] == DEAD
+    assert s.requests == []
+
+
+@pytest.mark.parametrize("url", [
+    "http://example.org:8080/", "https://example.org:22/", "http://example.org:6379/",
+    "http://example.org:99999/",
+])
+def test_non_default_ports_are_refused_without_a_request(monkeypatch, url):
+    s = Server().install(monkeypatch)
+    assert check([url]) == {url: UNVERIFIED}
+    assert s.requests == []
+
+
+def test_default_ports_are_allowed(monkeypatch):
+    urls = ["http://example.org:80/a", "https://example.org:443/b"]
+    Server().install(monkeypatch)
+    assert set(check(urls).values()) == {VERIFIED}
+
+
+def test_nat64_addresses_are_not_public(monkeypatch):
+    assert link_check._is_public("64:ff9b::7f00:1") is False       # wraps 127.0.0.1
+    assert link_check._is_public("64:ff9b::808:808") is False      # even a public v4
+    url = "http://nat64.example.org/"
+    s = Server(dns={"nat64.example.org": ["64:ff9b::a9fe:a9fe"]}).install(monkeypatch)
+    assert check([url]) == {url: UNVERIFIED}
+    assert s.requests == []
+
+
+def test_admin_usage_links_scan_is_capped_and_says_so(monkeypatch):
+    from fastapi.testclient import TestClient
+    import routes
+    from main import app
+
+    monkeypatch.setenv("CRON_SECRET", "s3cret")
+    monkeypatch.setattr(routes, "ADMIN_LINKS_SCAN_CAP", 2)
+    _seed_links()  # 3 milestones; the newest two are the 1-link + plain-string rows
+    with TestClient(app) as client:
+        links = client.get("/api/admin/usage", headers={"X-Cron-Secret": "s3cret"}).json()["links"]
+    assert links["capped"] is True and links["milestones_scanned"] == 2 and links["scan_cap"] == 2
+    assert links["total"] == 2  # only the newest two milestones' links: d (unverified) + e
