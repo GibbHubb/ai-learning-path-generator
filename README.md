@@ -47,7 +47,16 @@ Resources come from the model, and a model can name a page that never existed. A
 
 "Link checked" means the site answered, not that the page teaches what the title says.
 
-<!-- AP50: paste the dated output of `python backend/verify_links.py --report` against production here. -->
+**Production, 2026-11-30** (`verify_links.py --report`, read-only): 41 milestones, 123 stored links, 81 distinct URLs.
+
+| Label | Stored at enrichment | Re-checked now (81 URLs, 7.3 s) |
+|---|---|---|
+| verified | 91 (74.0%) | 63 (77.8%) |
+| unverified | 2 (1.6%) | 8 (9.9%) |
+| dead | 12 (9.8%) | 10 (12.3%) |
+| unchecked (enriched before AP50) | 18 (14.6%) | |
+
+About one link in eight that the model suggests is dead, which is why the labels exist.
 
 ## Evaluation
 
