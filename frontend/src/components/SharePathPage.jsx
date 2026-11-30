@@ -3,6 +3,7 @@ import { forkPath, getPublicNotes } from '../services/auth';
 import { downloadIcs } from '../utils/exportMarkdown';
 import './LearningPath.css';
 import LiveAlert from './LiveAlert';
+import { isHttpUrl } from '../utils/safeUrl';
 
 // AP31 — relative by default, so the SPA and the API share an origin in
 // production and there is no build-time URL to get wrong. Local dev is
@@ -209,9 +210,18 @@ export default function SharePathPage({ pathId, user, onSignIn, onForked }) {
                                         <div className="resource-list">
                                             {(milestone.resources || []).map((r, idx) => {
                                                 const obj = parseResource(r);
+                                                if (obj && !isHttpUrl(obj.url)) {
+                                                    // AP50 review: a non-http(s) URL (javascript:, data:) is never a link.
+                                                    return (
+                                                        <span key={idx} className="resource-chip resource-chip--plain">
+                                                            <span className="resource-type">{TYPE_ICON[obj.type] || '📖'}</span>
+                                                            <span>{obj.title}</span>
+                                                        </span>
+                                                    );
+                                                }
                                                 if (obj) {
                                                     return (
-                                                        <a key={idx} href={obj.url} target="_blank" rel="noopener noreferrer" className="resource-chip">
+                                                        <a key={idx} href={isHttpUrl(obj.url) ? obj.url : undefined} target="_blank" rel="noopener noreferrer" className="resource-chip">
                                                             <span className="resource-type">{TYPE_ICON[obj.type] || '📖'}</span>
                                                             <span>{obj.title}</span>
                                                         </a>

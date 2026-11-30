@@ -97,6 +97,14 @@ with sync_playwright() as p:
     ok("dead chip title is struck through", any("dead" in x["cls"] and "line-through" in x["strike"] for x in c))
     ok("tooltip carries the explanation and the check date", all("Checked " in x["title"] for x in c), c[0]["title"])
     ok("disclaimer shown when a link is not verified", disclaimer(page, ids[0]) == 1)
+    hostile = page.eval_on_selector_all(f"#{ids[0]} .resource-chip", """els => els
+        .filter(e => e.innerText.includes('Hostile link'))
+        .map(e => ({tag: e.tagName, href: e.getAttribute('href'), text: e.innerText}))""")
+    ok("javascript: URL renders as plain text, labelled broken, never a link",
+       len(hostile) == 1 and hostile[0]["tag"] == "SPAN" and hostile[0]["href"] is None
+       and "Broken link" in hostile[0]["text"], str(hostile))
+    js_links = page.eval_on_selector_all("a[href]", "els => els.map(e => e.getAttribute('href')).filter(h => !/^(https?:|\/|#|mailto:)/i.test(h))")
+    ok("no anchor on the page has a non-http(s) href", js_links == [], str(js_links))
     page.locator(f"#{ids[0]}").screenshot(path=str(OUT / "01_three_states.png"))
 
     # Milestone 2: legacy plain strings (enrichment reply was not a list).

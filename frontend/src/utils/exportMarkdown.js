@@ -1,3 +1,5 @@
+import { isHttpUrl } from './safeUrl';
+
 export function buildMarkdown(path) {
   const lines = [`# ${path.title}`, '', `*${path.description}*`, ''];
   lines.push(`**Level:** ${path.experience_level} | **Time:** ${path.time_commitment}`, '');
@@ -19,10 +21,11 @@ export function buildMarkdown(path) {
       m.resources.forEach((r) => {
         try {
           const obj = typeof r === 'string' ? JSON.parse(r) : r;
-          if (obj && obj.url) {
+          // AP50 review: only an http(s) URL becomes a Markdown link.
+          if (obj && isHttpUrl(obj.url)) {
             lines.push(`- [${obj.title}](${obj.url}) (${obj.type})`);
           } else {
-            lines.push(`- ${r}`);
+            lines.push(`- ${obj && obj.title ? obj.title : r}`);
           }
         } catch {
           lines.push(`- ${r}`);

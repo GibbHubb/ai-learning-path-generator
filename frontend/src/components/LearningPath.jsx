@@ -5,6 +5,7 @@ import MilestoneNotes from './MilestoneNotes';
 import MilestoneTasks from './MilestoneTasks';
 import QuizModal from './QuizModal';
 import LiveAlert from './LiveAlert';
+import { isHttpUrl } from '../utils/safeUrl';
 import './LearningPath.css';
 
 // AP31 — relative by default, so the SPA and the API share an origin in
@@ -52,7 +53,7 @@ function awaitingLinkChecks(milestones) {
 }
 
 // Enrichment runs milestone by milestone after the response (a model call plus up
-// to 8 s of link checks each), so an 8-milestone path can take a minute or two.
+// to 4 s of link checks each), so an 8-milestone path can take a minute or more.
 const LINK_POLL_MS = 3000;
 const LINK_POLL_MAX = 60; // three minutes, then stop: a failed enrichment never lands
 
@@ -503,20 +504,33 @@ const LearningPath = ({ pathData, onBack, onRefresh, user, onSignIn }) => {
                                                 if (obj) {
                                                     const status = linkStatusOf(obj);
                                                     const meta = LINK_STATUS[status];
-                                                    return (
-                                                        <a
-                                                            key={idx}
-                                                            href={obj.url}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className={`resource-chip resource-chip--${status}`}
-                                                            title={meta.hint + checkedOn(obj)}
-                                                        >
+                                                    const content = (
+                                                        <>
                                                             <span className="resource-type" aria-hidden="true">{TYPE_ICON[obj.type] || '📖'}</span>
                                                             <span className="resource-title">{obj.title}</span>
                                                             <span className={`link-status link-status--${status}`}>
                                                                 <span aria-hidden="true">{meta.icon}</span> {meta.label}
                                                             </span>
+                                                        </>
+                                                    );
+                                                    // Only an http(s) URL becomes a link (javascript:/data: would run).
+                                                    if (!isHttpUrl(obj.url)) {
+                                                        return (
+                                                            <span key={idx} className={`resource-chip resource-chip--${status}`} title={meta.hint + checkedOn(obj)}>
+                                                                {content}
+                                                            </span>
+                                                        );
+                                                    }
+                                                    return (
+                                                        <a
+                                                            key={idx}
+                                                            href={isHttpUrl(obj.url) ? obj.url : undefined}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className={`resource-chip resource-chip--${status}`}
+                                                            title={meta.hint + checkedOn(obj)}
+                                                        >
+                                                            {content}
                                                         </a>
                                                     );
                                                 }

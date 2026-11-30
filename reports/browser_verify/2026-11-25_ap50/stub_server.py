@@ -3,7 +3,7 @@
 Usage: python stub_server.py <port> <db_path>
 
 * generation: the AP39 `py-data` fixture (6 milestones, plain-string resources).
-* enrichment: milestone 1 gets three links (one per label), milestones 2+ get one
+* enrichment: milestone 1 gets three links (one per label) plus a javascript: URL, milestones 2+ get one
   verified link, except "Control Flow & Complex Data Structures", whose enrichment reply is
   not a list, so it keeps the legacy plain-string resources.
 * link checks: link_check's DNS and HTTP are an in-process fake: /ok -> 200,
@@ -40,6 +40,7 @@ def fake_chat_json(system, user, **kwargs):
                 {"title": "Python.org tutorial", "url": "https://docs.example.org/ok", "type": "docs"},
                 {"title": "Retired course page", "url": "https://courses.example.org/gone", "type": "video"},
                 {"title": "Members-only article", "url": "https://news.example.org/blocked", "type": "article"},
+                {"title": "Hostile link", "url": "javascript:alert(document.cookie)", "type": "docs"},
             ])
         if "Control Flow" in user:
             return json.dumps({"not": "a list"})
