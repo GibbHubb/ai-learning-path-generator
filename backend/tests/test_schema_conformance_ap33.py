@@ -226,7 +226,7 @@ def test_streaming_valid_payload_still_sends_milestone_frames_then_done(client, 
 def test_category_literal_matches_categories_tuple():
     """`GeneratedPath.category`'s `Literal[...]` is hardcoded rather than
     `Literal[*CATEGORIES]` — that star-unpacking syntax needs Python 3.11+, and this
-    repo's own README states "Python 3.8+" (caught by /code-review on AP34's identical
+    repo's README states "Python 3.10+", and local dev runs 3.10 (caught by /code-review on AP34's identical
     pattern before it shipped; see schemas.py's comment on `category` for the full
     story). This test is the drift guard that pattern was meant to provide at runtime:
     it reads the actual Literal the field validates against and asserts it is

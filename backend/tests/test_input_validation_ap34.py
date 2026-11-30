@@ -204,8 +204,8 @@ def test_literal_allowlists_match_their_source_tuples():
     """/code-review round 2 (see routes.py's LearningPathCreate comment): the actual
     validator is the hardcoded `Literal[...]` on each field, not the EXPERIENCE_LEVELS/
     TIME_COMMITMENTS tuples — those are portable-Python-version reasons to not derive
-    one from the other at runtime (`Literal[*tuple]` needs 3.11+; this repo's README
-    says "Python 3.8+"). This test is the drift guard instead: it reads the actual
+    one from the other at runtime (`Literal[*tuple]` needs 3.11+; the README states
+    "Python 3.10+" and local dev runs 3.10). This test is the drift guard instead: it reads the actual
     Literal each field validates against and asserts it is byte-identical to the tuple
     the superset test above (and the rest of the codebase) treats as the allowlist."""
     experience_field = routes_module.LearningPathCreate.model_fields["experience_level"]
