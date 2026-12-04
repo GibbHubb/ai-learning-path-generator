@@ -1,57 +1,71 @@
 {
   "case_id": "orgchem",
-  "source": "hand-authored",
-  "model": null,
-  "recorded_at": "2026-10-01",
-  "_note": "SYNTHETIC: written by hand as a plausible model reply, not recorded from a model (no API key was available). Re-record with `run.py --record`.",
+  "source": "recorded",
+  "model": "gemini-3.6-flash",
+  "recorded_at": "2026-12-04",
   "response": {
-    "path_title": "Foundations of Organic Chemistry",
-    "path_description": "Understand how carbon-based molecules are built, named and how they react.",
+    "path_title": "Foundations of Organic Chemistry for Beginners",
+    "path_description": "A step-by-step introduction to organic chemistry designed for beginners. This path covers essential general chemistry concepts, molecular structures, stereochemistry, and core reaction mechanisms, building a strong foundation for further study in chemistry or biochemistry.",
     "category": "Science",
     "milestones": [
       {
-        "title": "Atoms, Electrons and Bonding",
-        "description": "Electron configuration, covalent bonds, electronegativity and Lewis structures.",
+        "title": "General Chemistry Principles for Organic Chemistry",
+        "description": "Master the fundamental concepts from general chemistry critical for organic chemistry, including atomic structure, electronegativity, covalent bonding, Lewis structures, molecular geometry, and resonance.",
         "estimated_hours": 8,
         "resources": [
-          "Khan Academy: Organic chemistry",
-          "Organic Chemistry as a Second Language (Klein)"
+          "Khan Academy - General Chemistry (Bonding and Molecular Structure modules)",
+          "Organic Chemistry as a Second Language: First Semester Topics by David Klein (Chapters 1-2)",
+          "MasterOrganicChemistry.com - Resonance Structures Guide"
         ]
       },
       {
-        "title": "Carbon and Molecular Shape",
-        "description": "Hybridisation of carbon, VSEPR and 3D molecular geometry.",
+        "title": "Functional Groups and IUPAC Nomenclature",
+        "description": "Learn to identify major organic functional groups (alkanes, alkenes, alkynes, alcohols, amines, carbonyls) and master IUPAC naming rules for alkanes, cycloalkanes, and simple compounds.",
         "estimated_hours": 8,
         "resources": [
-          "LibreTexts Organic Chemistry",
-          "MolView (online 3D viewer)"
+          "The Organic Chemistry Tutor (YouTube) - IUPAC Nomenclature Playlist",
+          "LibreTexts Chemistry - Organic Chemistry: Functional Groups and Alkanes",
+          "ChemSpider - Molecule Structure Search & Practice"
         ]
       },
       {
-        "title": "Functional Groups and Naming",
-        "description": "Alkanes, alkenes, alcohols, carbonyls; recognising each functional group and IUPAC names.",
+        "title": "Conformational Analysis and 3D Structure",
+        "description": "Explore the three-dimensional structures of organic molecules using Newman projections, chair conformations of cyclohexane, ring flips, and steric hindrance.",
+        "estimated_hours": 7,
+        "resources": [
+          "MolView (molview.org) - Interactive 3D Molecular Visualization",
+          "Leah4Sci - Cyclohexane Chair Conformations Tutorial Series",
+          "Khan Academy - Organic Chemistry: Alkanes and Cycloalkanes Conformations"
+        ]
+      },
+      {
+        "title": "Stereochemistry and Chirality",
+        "description": "Understand molecular chirality, stereocenters, enantiomers, diastereomers, meso compounds, and assign absolute configurations using the Cahn-Ingold-Prelog (R/S) system.",
+        "estimated_hours": 9,
+        "resources": [
+          "MasterOrganicChemistry.com - Stereochemistry Overview",
+          "Organic Chemistry as a Second Language by David Klein (Stereochemistry Chapter)",
+          "Khan Academy - Stereochemistry Practice Problems"
+        ]
+      },
+      {
+        "title": "Acid-Base Chemistry and Electron Arrow Push",
+        "description": "Learn organic acid-base concepts (Brønsted-Lowry and Lewis acids/bases), pKa trends, electrophiles, nucleophiles, and how to use curved arrows to track electron movement in mechanisms.",
+        "estimated_hours": 8,
+        "resources": [
+          "Chad's Prep - Organic Chemistry: Acids and Bases",
+          "MIT OpenCourseWare - Principles of Chemical Science (Organic Mechanisms section)",
+          "LibreTexts Chemistry - Curved-Arrow Notation Practice"
+        ]
+      },
+      {
+        "title": "Core Reaction Mechanisms: Substitution and Elimination (SN1, SN2, E1, E2)",
+        "description": "Dive into fundamental organic reactions: nucleophilic substitution (SN1, SN2) and elimination (E1, E2). Understand solvent effects, nucleophile/base strength, leaving groups, and how to predict reaction products.",
         "estimated_hours": 10,
         "resources": [
-          "IUPAC nomenclature guide",
-          "Master Organic Chemistry blog"
-        ]
-      },
-      {
-        "title": "Isomers and Stereochemistry",
-        "description": "Structural isomers, chirality and R/S configuration.",
-        "estimated_hours": 10,
-        "resources": [
-          "Master Organic Chemistry: Stereochemistry",
-          "Khan Academy: Stereochemistry"
-        ]
-      },
-      {
-        "title": "Reaction Mechanisms",
-        "description": "Nucleophiles, electrophiles, curved arrows, substitution and elimination reactions.",
-        "estimated_hours": 14,
-        "resources": [
-          "Clayden Organic Chemistry",
-          "Organic Chemistry Tutor (YouTube)"
+          "MasterOrganicChemistry.com - Deciding Between SN1, SN2, E1, and E2",
+          "The Organic Chemistry Tutor - SN1 SN2 E1 E2 Reactions & Mechanisms",
+          "Organic Chemistry Portal (organic-chemistry.org) - Reaction Index"
         ]
       }
     ]

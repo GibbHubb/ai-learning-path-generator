@@ -1,66 +1,71 @@
 {
   "case_id": "astronomy",
-  "source": "hand-authored",
-  "model": null,
-  "recorded_at": "2026-10-01",
-  "_note": "SYNTHETIC: written by hand as a plausible model reply, not recorded from a model (no API key was available). Re-record with `run.py --record`.",
+  "source": "recorded",
+  "model": "gemini-3.6-flash",
+  "recorded_at": "2026-12-04",
   "response": {
-    "path_title": "Amateur Astronomy: Your First Year Under the Stars",
-    "path_description": "Learn the sky, choose equipment wisely and start observing planets, the Moon and deep-sky objects.",
+    "path_title": "Beginner Amateur Astronomy: Navigating the Night Sky",
+    "path_description": "A practical, step-by-step introduction to amateur astronomy designed for beginners with a few hours a week. It transitions from naked-eye stargazing and sky navigation to binocular observing, telescope selection, deep-sky object identification, and entry-level astrophotography.",
     "category": "Science",
     "milestones": [
       {
-        "title": "Learning the Night Sky",
-        "description": "Find the main constellations and bright stars with your eyes and a star chart.",
-        "estimated_hours": 4,
-        "resources": [
-          "Stellarium (free planetarium software)",
-          "NightWatch by Terence Dickinson"
-        ]
-      },
-      {
-        "title": "Binocular Astronomy",
-        "description": "What binoculars reveal: the Moon, star clusters, and how to observe comfortably.",
-        "estimated_hours": 4,
-        "resources": [
-          "Touring the Universe through Binoculars",
-          "Sky & Telescope binocular guides"
-        ]
-      },
-      {
-        "title": "Observing the Moon and Planets",
-        "description": "Lunar features, the phases, and spotting Jupiter's moons and Saturn's rings.",
+        "title": "Naked-Eye Stargazing & Celestial Orientation",
+        "description": "Learn the basics of navigating the night sky using cardinal directions, major constellations, and bright anchor stars. Understand sky brightness using the Bortle scale and discover how to prepare for comfortable night observing sessions.",
         "estimated_hours": 6,
         "resources": [
-          "The Sky at Night (BBC)",
-          "NASA Solar System Exploration"
+          "Turn Left at Orion by Guy Consolmagno and Dan M. Davis (Introductory Chapters)",
+          "Stellarium Mobile App (iOS / Android)",
+          "NASA Night Sky Network: Stargazing Basics Guide"
         ]
       },
       {
-        "title": "Choosing a Telescope",
-        "description": "Refractors, reflectors, mounts, eyepieces and avoiding common beginner mistakes.",
-        "estimated_hours": 5,
-        "resources": [
-          "Cloudy Nights forum: beginners",
-          "Turn Left at Orion"
-        ]
-      },
-      {
-        "title": "Deep-Sky Observing",
-        "description": "Galaxies, nebulae and the Messier catalogue under dark skies.",
+        "title": "Celestial Mechanics & Sky Mapping Tools",
+        "description": "Understand how objects move across the night sky, including the celestial sphere concept, planetary motion, lunar phases, and coordinate systems (Alt/Az vs RA/Dec). Master star charts and digital planetarium software.",
         "estimated_hours": 8,
         "resources": [
-          "Messier catalogue (SEDS)",
-          "Light pollution map (lightpollutionmap.info)"
+          "Stellarium Desktop Open-Source Planetarium Software",
+          "Crash Course Astronomy (YouTube series by Phil Plait)",
+          "Sky & Telescope's Interactive Sky Chart Web Tool"
         ]
       },
       {
-        "title": "Astrophotography Basics",
-        "description": "Phone and DSLR photos of the Moon and star trails.",
-        "estimated_hours": 6,
+        "title": "Binocular Observing & Lunar Exploration",
+        "description": "Transition from naked-eye viewing to simple optics using a standard pair of binoculars (e.g., 7x50 or 10x50). Learn to map lunar maria and craters, observe the Jovian moons, and split bright open star clusters like the Pleiades.",
+        "estimated_hours": 10,
         "resources": [
-          "Lonely Speck astrophotography guides",
-          "r/astrophotography"
+          "Binocular Highlights: 100 Celestial Targets for Ordinary Binoculars by Gary Seronik",
+          "Sky & Telescope Field Map of the Moon",
+          "Practice Project: Lunar Phase & Feature Sketching Logbook"
+        ]
+      },
+      {
+        "title": "Selecting, Setting Up, and Operating Your First Telescope",
+        "description": "Explore the main telescope optical designs (Refractors, Reflectors, Catadioptrics) and mount types (Alt-Azimuth vs. Equatorial). Learn how to align a finderscope, select eyepieces, manage magnification, and care for optics.",
+        "estimated_hours": 10,
+        "resources": [
+          "Ed Ting's Telescope Equipment Guides & Reviews (YouTube)",
+          "Sky & Telescope's Ultimate Telescope Buyer's Guide",
+          "Cloudy Nights Astronomy Forum (Beginners & Equipment Section)"
+        ]
+      },
+      {
+        "title": "Observing Planets & Deep-Sky Objects",
+        "description": "Apply 'star-hopping' navigation methods through a telescope to locate targets in the Messier Catalog, including emission nebulae, globular clusters, and distant galaxies, as well as fine details on Jupiter and Saturn.",
+        "estimated_hours": 15,
+        "resources": [
+          "Turn Left at Orion (Telescope Observing Sections)",
+          "The Messier Album / Sky & Telescope Messier Card Set",
+          "Practice Project: Complete and log 15 Messier Object Observations"
+        ]
+      },
+      {
+        "title": "Introductory Astrophotography & Citizen Science",
+        "description": "Discover entry-level astrophotography using smartphones or basic DSLRs on fixed tripods. Learn how to log observations systematically and contribute data to global citizen science projects.",
+        "estimated_hours": 12,
+        "resources": [
+          "The Backyard Astronomer's Guide by Terence Dickinson & Alan Dyer",
+          "Zooniverse: Galaxy Zoo & Astronomy Citizen Science Projects",
+          "Smartphone Astrophotography Tutorials on AstroBackyard"
         ]
       }
     ]

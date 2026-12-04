@@ -1,0 +1,62 @@
+{
+  "aggregate": {
+    "schema": 1.0,
+    "category": 1.0,
+    "milestone_count": 1.0,
+    "keyword_recall": 1.0,
+    "monotonic_hours": 0.0,
+    "total": 0.8
+  },
+  "rows": [
+    {
+      "schema": 1.0,
+      "category": 1.0,
+      "milestone_count": 1.0,
+      "keyword_recall": 1.0,
+      "monotonic_hours": 0.0,
+      "total": 0.8,
+      "case": "small-biz",
+      "status": 200
+    },
+    {
+      "schema": 1.0,
+      "category": 1.0,
+      "milestone_count": 1.0,
+      "keyword_recall": 1.0,
+      "monotonic_hours": 0.0,
+      "total": 0.8,
+      "case": "pm-de",
+      "status": 200
+    },
+    {
+      "schema": 1.0,
+      "category": 1.0,
+      "milestone_count": 1.0,
+      "keyword_recall": 1.0,
+      "monotonic_hours": 0.0,
+      "total": 0.8,
+      "case": "finance",
+      "status": 200
+    },
+    {
+      "schema": 1.0,
+      "category": 1.0,
+      "milestone_count": 1.0,
+      "keyword_recall": 1.0,
+      "monotonic_hours": 0.0,
+      "total": 0.8,
+      "case": "orgchem",
+      "status": 200
+    },
+    {
+      "schema": 1.0,
+      "category": 1.0,
+      "milestone_count": 1.0,
+      "keyword_recall": 1.0,
+      "monotonic_hours": 0.0,
+      "total": 0.8,
+      "case": "astronomy",
+      "status": 200
+    }
+  ]
+}

@@ -72,7 +72,7 @@ About one link in eight that the model suggests is dead, which is why the labels
 
 The offline run feeds stored model replies through the real `POST /api/generate` (prompt build, validation, category coercion, database write, response model), so a pipeline change moves the score. Only a live run re-measures the model.
 
-**Live results so far** (`gemini-3.6-flash`, recorded 2026-11-25, 5 of 15 cases; raw rows in [`reports/evals/`](reports/evals/)):
+**Live results so far** (`gemini-3.6-flash`, recorded 2026-11-25 and 2026-12-04, 10 of 15 cases; raw rows in [`reports/evals/`](reports/evals/)):
 
 | case | schema | category | count | keyword recall | monotonic hours | total |
 |---|---|---|---|---|---|---|
@@ -81,17 +81,22 @@ The offline run feeds stored model replies through the real `POST /api/generate`
 | sql | 1.00 | 1.00 | 1.00 | 0.80 | 0.00 | 0.76 |
 | ml-fr | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.80 |
 | figma | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.80 |
-| **aggregate** | **1.000** | **1.000** | **1.000** | **0.960** | **0.000** | **0.792** |
+| small-biz | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.80 |
+| pm-de | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.80 |
+| finance | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.80 |
+| orgchem | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.80 |
+| astronomy | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.80 |
+| **aggregate** | **1.000** | **1.000** | **1.000** | **0.980** | **0.000** | **0.796** |
 
 What the live run shows:
 
-- **`monotonic_hours` drift is real.** None of the 5 live paths keeps hours non-decreasing; the model front-loads a big milestone and then shrinks the next one (py-data: 12, 15, 10, 25, 15, 20 hours). The check may be too strict for how people actually learn, or the prompt needs a rule. That is an open decision, not a hidden failure.
+- **`monotonic_hours` drift is real.** None of the 10 live paths keeps hours non-decreasing; the model front-loads a big milestone and then shrinks the next one (py-data: 12, 15, 10, 25, 15, 20 hours; finance: 4, 5, 4, 6, 6, 5). The check may be too strict for how people actually learn, or the prompt needs a rule. That is an open decision, not a hidden failure.
 - **The `sql` path never mentions indexes**, so keyword recall drops to 0.80 there.
 - Every reply validated against the schema on the first try.
 
-The other 10 fixtures are still the original hand-written ones (written before an API key was available, by the same person who wrote the keywords, so their keyword recall is 1.00 by construction). They are being re-recorded in batches of at most 5 a day, because the eval and the live demo share the free tier's 20 calls a day. Every run prints the fixtures' source and dates next to the score.
+The other 5 fixtures are still the original hand-written ones (written before an API key was available, by the same person who wrote the keywords, so their keyword recall is 1.00 by construction). They are being re-recorded in batches of at most 5 a day, because the eval and the live demo share the free tier's 20 calls a day. Every run prints the fixtures' source and dates next to the score.
 
-Offline gate on the current mixed set (pinned in [`baseline.json`](backend/evals/baseline.json)): schema 1.000, category 1.000, milestone count 1.000, keyword recall 0.987, monotonic hours 0.133, total 0.824.
+Offline gate on the current mixed set (pinned in [`baseline.json`](backend/evals/baseline.json)): schema 1.000, category 1.000, milestone count 1.000, keyword recall 0.987, monotonic hours 0.067, total 0.811.
 
 ```bash
 python backend/evals/run.py                    # offline: fixtures through the real app, no network

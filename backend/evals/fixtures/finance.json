@@ -1,66 +1,71 @@
 {
   "case_id": "finance",
-  "source": "hand-authored",
-  "model": null,
-  "recorded_at": "2026-10-01",
-  "_note": "SYNTHETIC: written by hand as a plausible model reply, not recorded from a model (no API key was available). Re-record with `run.py --record`.",
+  "source": "recorded",
+  "model": "gemini-3.6-flash",
+  "recorded_at": "2026-12-04",
   "response": {
-    "path_title": "Personal Finance and Investing Basics",
-    "path_description": "Get your money organised, build a safety net, and start investing simply and for the long term.",
+    "path_title": "Foundations of Personal Finance and Beginner Investing",
+    "path_description": "A progressive, step-by-step learning path designed for beginners to take control of their finances, eliminate debt, build an emergency fund, and master long-term investing fundamentals.",
     "category": "Business",
     "milestones": [
       {
-        "title": "Know Where Your Money Goes",
-        "description": "Track spending for a month and build a realistic monthly budget.",
-        "estimated_hours": 3,
+        "title": "Cash Flow and Budgeting Fundamentals",
+        "description": "Learn how to track your income and expenses, analyze spending habits, and implement a realistic budgeting framework such as the 50/30/20 rule.",
+        "estimated_hours": 4,
         "resources": [
-          "YNAB budgeting method",
-          "r/personalfinance wiki"
+          "Book: 'I Will Teach You to Be Rich' by Ramit Sethi",
+          "Tool: YNAB (You Need A Budget) or Empower Free Financial Tools",
+          "Article: Investopedia - The Basics of Creating a Budget"
         ]
       },
       {
-        "title": "Emergency Fund and Saving",
-        "description": "How much to save, where to keep it, and automating saving.",
-        "estimated_hours": 3,
-        "resources": [
-          "The Simple Path to Wealth (JL Collins)",
-          "Investopedia: Emergency fund"
-        ]
-      },
-      {
-        "title": "Debt Management",
-        "description": "Avalanche vs snowball, interest rates and when to pay debt before investing.",
-        "estimated_hours": 3,
-        "resources": [
-          "Investopedia: Debt avalanche",
-          "NerdWallet debt guides"
-        ]
-      },
-      {
-        "title": "How Investing Works",
-        "description": "Stocks, bonds, risk and return, diversification and the power of compound interest.",
+        "title": "Emergency Funds and Debt Management",
+        "description": "Understand the necessity of liquid savings, determine your ideal emergency fund size, and learn strategies to systematically pay off high-interest debt.",
         "estimated_hours": 5,
         "resources": [
-          "A Random Walk Down Wall Street",
-          "Khan Academy: Finance"
+          "Course: Khan Academy - Personal Finance: Debt and Savings",
+          "Book: 'The Total Money Makeover' by Dave Ramsey (Chapters on Debt Snowball)",
+          "Interactive Tool: Unbury.me Debt Payoff Calculator"
         ]
       },
       {
-        "title": "Index Funds and ETFs",
-        "description": "Low-cost index funds, ETFs, expense ratios and choosing a broker.",
+        "title": "Credit Health and Banking Optimization",
+        "description": "Master how credit scores are calculated, learn how to build and maintain high credit, and optimize your bank accounts using High-Yield Savings Accounts (HYSAs).",
         "estimated_hours": 4,
         "resources": [
-          "Bogleheads wiki",
-          "Vanguard investor education"
+          "Website: Experian & Credit Karma Educational Guides",
+          "Article: NerdWallet - How Credit Scores Work and How to Improve Yours",
+          "Podcast: Planet Money - Episode on Credit Scores and Credit Bureaus"
         ]
       },
       {
-        "title": "Your Long-Term Plan",
-        "description": "Retirement accounts, asset allocation by age and rebalancing once a year.",
-        "estimated_hours": 4,
+        "title": "Core Investing Principles and Account Types",
+        "description": "Explore foundational investment concepts including compound interest, inflation, risk tolerance, and the tax advantages of accounts like 401(k)s, Roth IRAs, and traditional IRAs.",
+        "estimated_hours": 6,
         "resources": [
-          "Bogleheads' Guide to Investing",
-          "Morningstar portfolio tools"
+          "Book: 'The Little Book of Common Sense Investing' by John C. Bogle",
+          "Course: Coursera - Personal & Family Finance (University of Florida)",
+          "Video Series: Two Cents (PBS) - Retirement Accounts Explained"
+        ]
+      },
+      {
+        "title": "Asset Classes, Index Funds, and Portfolio Construction",
+        "description": "Learn the difference between stocks, bonds, and ETFs, and discover how to build a diversified, low-cost portfolio using strategies like the Bogleheads Three-Fund Portfolio.",
+        "estimated_hours": 6,
+        "resources": [
+          "Website: Bogleheads Wiki - Three-Fund Portfolio Guide",
+          "Book: 'The Simple Path to Wealth' by JL Collins",
+          "Tool: Portfolio Visualizer (Backtesting and Portfolio Analysis)"
+        ]
+      },
+      {
+        "title": "Automation, Execution, and Long-Term Investor Psychology",
+        "description": "Open your brokerage account, execute your first trade, automate recurring investments, and cultivate the psychological discipline needed to handle market volatility.",
+        "estimated_hours": 5,
+        "resources": [
+          "Book: 'The Psychology of Money' by Morgan Housel",
+          "Guide: Vanguard / Fidelity Step-by-Step Account Setup Guides",
+          "Project: Set up an automated monthly investment plan into broad-market index funds"
         ]
       }
     ]

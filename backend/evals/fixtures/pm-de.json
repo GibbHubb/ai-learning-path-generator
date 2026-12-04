@@ -1,66 +1,81 @@
 {
   "case_id": "pm-de",
-  "source": "hand-authored",
-  "model": null,
-  "recorded_at": "2026-10-01",
-  "_note": "SYNTHETIC: written by hand as a plausible model reply, not recorded from a model (no API key was available). Re-record with `run.py --record`.",
+  "source": "recorded",
+  "model": "gemini-3.6-flash",
+  "recorded_at": "2026-12-04",
   "response": {
-    "path_title": "Grundlagen des Projektmanagements",
-    "path_description": "Ein praxisnaher Lernpfad zu Planung, Steuerung und Abschluss von Projekten im Team.",
+    "path_title": "Projektmanagement-Mastery: Von den Grundlagen zur praktischen Anwendung",
+    "path_description": "Dieser Lernpfad bietet einen fundierten und praxisnahen Überblick über die wesentlichen Phasen, Methoden und Tools des Projektmanagements. Er richtet sich an Lernende mit Vorkenntnissen, die ihre Kenntnisse in klassischem, agilem und meilensteinbasiertem Projektmanagement strukturieren und vertiefen möchten.",
     "category": "Business",
     "milestones": [
       {
-        "title": "Was ist ein Projekt?",
-        "description": "Projektdefinition, magisches Dreieck aus Zeit, Kosten und Umfang, Rollen im Projekt.",
-        "estimated_hours": 4,
-        "resources": [
-          "PMI: Was ist Projektmanagement?",
-          "Projektmanagement für Dummies"
-        ]
-      },
-      {
-        "title": "Projektziele und Stakeholder",
-        "description": "SMART-Ziele formulieren und eine Stakeholder-Analyse durchführen.",
-        "estimated_hours": 5,
-        "resources": [
-          "IPMA Kompetenzrichtlinie",
-          "Stakeholder-Analyse Vorlage (projektmagazin.de)"
-        ]
-      },
-      {
-        "title": "Planung und Zeitplan",
-        "description": "Projektstrukturplan, Arbeitspakete, Gantt-Diagramm und kritischer Pfad.",
+        "title": "Grundlagen, Standards & Vorgehensmodelle",
+        "description": "Verständnis der Kernbegriffe des Projektmanagements, Vergleich internationaler Standards (PMI, IPMA, PRINCE2) sowie Gegenüberstellung von klassischen (Wasserfall) und agilen Ansätzen.",
         "estimated_hours": 8,
         "resources": [
-          "projektmagazin.de: Projektplanung",
-          "GanttProject (kostenlos)"
+          "Buch: 'Handbuch Projektmanagement' von Jürg Kuster et al.",
+          "PMI PMBOK Guide Overview (Online-Ressourcen auf pmi.org)",
+          "LinkedIn Learning Kurs: 'Projektmanagement Grundlagen'"
         ]
       },
       {
-        "title": "Risikomanagement",
-        "description": "Risiken identifizieren, bewerten und Gegenmaßnahmen planen.",
-        "estimated_hours": 6,
+        "title": "Projektinitiierung & Stakeholder-Management",
+        "description": "Lernen Sie, ein Projekt sauber aufzusetzen: Definition von Projektzielen (SMART), Erstellung eines Projektauftrags (Project Charter) und Durchführung einer umfassenden Stakeholder-Analyse.",
+        "estimated_hours": 7,
         "resources": [
-          "PMBOK Guide, Kapitel Risiko",
-          "Risikomatrix-Vorlage"
+          "Vorlagensammlung: Projektauftrag & Business Case (Haufe PM Portal)",
+          "Interaktiver Guide: Stakeholder-Analyse und Kommunikationsmatrix",
+          "Fallstudie: Reale Projektinitialisierung analysieren"
         ]
       },
       {
-        "title": "Team und Kommunikation",
-        "description": "Teamphasen, Kommunikationsplan, Meetings und Konfliktlösung.",
-        "estimated_hours": 6,
+        "title": "Projektplanung, Strukturierung & Terminierung",
+        "description": "Erstellung eines Projektstrukturplans (PSP / WBS), Ermittlung des kritischen Pfads, Erstellung von Gantt-Diagrammen sowie Ressourcen- und Kostenplanung.",
+        "estimated_hours": 10,
         "resources": [
-          "Tuckman-Modell erklärt",
-          "Scrum Guide (deutsch)"
+          "Software-Tutorial: MS Project oder OpenProject Einsteiger-Guide",
+          "Video-Reihe: Projektstrukturplan (PSP) Schritt für Schritt erstellen",
+          "Übungsprojekt: Erstellung eines Termin- und Ressourcenplans für ein Fallbeispiel"
         ]
       },
       {
-        "title": "Steuerung und Abschluss",
-        "description": "Fortschritt messen, Änderungen steuern und ein Projekt sauber abschließen mit Lessons Learned.",
+        "title": "Risikomanagement & Qualitätssicherung",
+        "description": "Identifikation, Bewertung und Priorisierung von Projektrisiken mittels Risikomatrix. Entwicklung von Präventions- und Notfallmaßnahmen sowie Qualitätskontrollprozessen.",
         "estimated_hours": 8,
         "resources": [
-          "Earned-Value-Analyse Einführung",
-          "PRINCE2 Überblick"
+          "Fachbuch: 'Risikomanagement in Projekten' von Kerzner",
+          "Excel-Template: Risikoregister & Matrix zur Risikobewertung",
+          "Artikel: Methoden der Qualitätssicherung im Projektkontext"
+        ]
+      },
+      {
+        "title": "Projektausführung, Monitoring & Steuerung",
+        "description": "Überwachung des Projektfortschritts mithilfe von Kennzahlen (KPIs) und Earned Value Analyse (EVA). Steuerung von Änderungen (Change Management) und effektive Teamkommunikation.",
+        "estimated_hours": 9,
+        "resources": [
+          "Tutorial: Earned Value Management verständlich erklärt",
+          "Praxis-Leitfaden: Change Control Process und Änderungsanträge",
+          "Kurs-Modul: Kommunikation und Konfliktlösung für Projektleiter"
+        ]
+      },
+      {
+        "title": "Agiles & Hybrides Projektmanagement",
+        "description": "Vertiefung in agile Frameworks wie Scrum und Kanban. Verstehen der Rollen (Scrum Master, Product Owner) und Events sowie die Kombination von klassischen und agilen Elementen (Hybrides PM).",
+        "estimated_hours": 9,
+        "resources": [
+          "Der offizielle Scrum Guide (scrumguides.org)",
+          "Kanban Guide für Teams (Kanban University)",
+          "Coursera-Kurs: 'Agile Project Management' (Google Career Certificate)"
+        ]
+      },
+      {
+        "title": "Projektabschluss, Evaluierung & Lessons Learned",
+        "description": "Ordnungsgemäße Übergabe der Projektergebnisse, Erstellung des Projektabschlussberichts, Durchführung von Retrospektiven und Sicherung von Erfahrungswerten für zukünftige Projekte.",
+        "estimated_hours": 6,
+        "resources": [
+          "Checkliste: Der vollständige Projektabschluss",
+          "Leitfaden: Lessons Learned Workshops erfolgreich moderieren",
+          "Abschlussprojekt: Eigenständige Erstellung einer Projektdokumentation"
         ]
       }
     ]
